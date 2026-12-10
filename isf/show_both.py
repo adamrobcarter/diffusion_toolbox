@@ -46,7 +46,7 @@ def show_single_F_type(
         file, type_index, Ftype, fig, axes,
         num_displayed_ks, mult=False, do_fits=True,
         markersize=5, errorbar_alpha=0.2, bad_alpha=0.2, color=None,
-        quiet=False,
+        quiet=False, elinewidth=None,
     ):
     lin_short_axes, lin_axes, log_axes, D_axes = axes
     # lin_short_axes, lin_axes, log_axes, D_axes, extra_axes = axes
@@ -679,8 +679,8 @@ def show_single_F_type(
             D_ax.scatter(t [~D_bad  ], D2[~D_bad  ], color=colors[type_index+1], label=Ftype, s=6)
             D_ax.scatter(t [ D_bad  ], D2[ D_bad  ], color=colors[type_index+1],   alpha=0.2, s=6)
                 # D_ax.errorbar(t , D , yerr=D_unc , fmt='', color=color, alpha=0.2, linestyle='none')
-            D_ax.errorbar(t , D , yerr=D_unc , fmt='', color=color, alpha=errorbar_alpha, linestyle='none')
-            D_ax.errorbar(t , D2, yerr=D2_unc, fmt='', color=colors[type_index+1], alpha=errorbar_alpha, linestyle='none')
+            D_ax.errorbar(t , D , yerr=D_unc , fmt='', color=color, alpha=errorbar_alpha, linestyle='none', elinewidth=elinewidth)
+            D_ax.errorbar(t , D2, yerr=D2_unc, fmt='', color=colors[type_index+1], alpha=errorbar_alpha, linestyle='none', elinewidth=elinewidth)
                 # D_ax.errorbar(t , D , yerr=D_unc , fmt='', color=color, alpha=0.2, linestyle='none')
                 
             D_ax.semilogx()

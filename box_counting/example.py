@@ -15,7 +15,7 @@ def go(file, box_size_um, sep_size_um, export_destination=None, label_boxes=True
 
     show(box_size_um, sep_size_um, f'box_counting/figures_png/example_{file}.png', label_boxes, particles, stack, pixel_size, FRAME)
 
-def show(box_size_um, sep_size_um, output_filename, label_boxes, particles, stack, pixel_size, frame, dpi=300):
+def show(box_size_um, sep_size_um, output_filename, label_boxes, particles, stack, pixel_size, frame, dpi=300, draw_rects=True):
     fig, ax = plt.subplots(1, 1, figsize=(3, 3))
 
     ax.imshow(stack[frame, :, :], cmap=matplotlib.cm.Greys, interpolation='none')
@@ -52,10 +52,15 @@ def show(box_size_um, sep_size_um, output_filename, label_boxes, particles, stac
                 if x < particle[1]/pixel_size < x+box_size and y < particle[0]/pixel_size < y+box_size:
                     N += 1
 
+            N = int(N/2)
+            print('OH MUTHER FUCKIN NO')
+
             color = matplotlib.cm.afmhot(0.3)
             # color = 'xkcd:dark orange'
-            rect = matplotlib.patches.Rectangle((x, y), box_size, box_size, edgecolor=color, facecolor='none')
-            ax.add_patch(rect)
+
+            if draw_rects:
+                rect = matplotlib.patches.Rectangle((x, y), box_size, box_size, edgecolor=color, facecolor='none')
+                ax.add_patch(rect)
 
             if label_boxes:
                 ax.text(x+box_size/2, y+box_size/2, f'$N(t) = {N}$', fontsize=9, color=color, horizontalalignment='center', verticalalignment='center')

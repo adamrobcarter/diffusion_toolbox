@@ -1,5 +1,6 @@
 import isf.calc_both
 import common
+import numpy as np
 
 def go(file, window=False):
     d_frames = None
@@ -51,6 +52,8 @@ def go(file, window=False):
 
     if file == 'ld_hydro_dpstokes_0.114_L1280_short':
         d_frames = [0, 2]
+
+    d_frames = np.linspace(0, 4096, dtype=int)
 
     # d_frames = common.exponential_integers(0, 4096)
     # d_frames = d_frames[d_frames < 623]

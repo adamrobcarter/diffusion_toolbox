@@ -31,28 +31,68 @@ fig8_props = dict(
 
 visualisation.Ds_overlapped_mult.go(
     [
+        # dict(
+        #     file = 'sim_nohydro_011_L1280_longer_mergedD',
+        #     source = 'f_first_first',
+        #     plot_index = np.index_exp[10:],
+        #     marker = 'o',
+        # ),
         dict(
-            file = 'sim_nohydro_011_L1280_longer_mergedD',
+            file = 'sim_nohydro_011_L1280',
             source = 'f_first_first',
-            plot_index = np.index_exp[10:],
+            # plot_index = np.index_exp[10:],
             marker = 'o',
+            msd = 'sim_nohydro_011_L1280',
+            color = 'tab:blue',
+            label = r'simulation, $t=0.5\:\mathrm{s}$',
+            plot_index = np.index_exp[12:],
         ),
+        # dict(
+        #     file = 'sim_nohydro_011_L1280_longer',
+        #     source = 'f_t64',
+        #     plot_index = np.index_exp[10:],
+        #     marker = 'o',
+        #     msd = 'sim_nohydro_011_L1280'
+        # ),
         dict(
-            file = 'sim_nohydro_011_L1280_longer_mergedD',
+            file = 'sim_nohydro_011_L1280_longer',
+            source = 'f_t256',
+            plot_index = np.index_exp[:-10],
+            marker = 'o',
+            msd = 'sim_nohydro_011_L1280', 
+            color = 'tab:green',
+            label = r'simulation, $t=256\:\mathrm{s}$'
+        ),
+        # dict(
+        #     file = 'sim_nohydro_011_L1280_longer',
+        #     source = 'f_t1024',
+        #     plot_index = np.index_exp[10:],
+        #     marker = 'o',
+        #     msd = 'sim_nohydro_011_L1280'
+        # ),
+        dict(
+            # file = 'sim_nohydro_011_L1280_longer_mergedD',
+            file = '',
             source = 'D0Sk_theory',
             sigma = 2.97,
             phi = 0.114,
-            msd = 'sim_nohydro_011_L1280_longer_mergedD'
+            msd = 'sim_nohydro_011_L1280',
+            color = 'black',
+            label = 'theory',
         )
     ],
     ax=ax,
-    allow_rescale_x = True
-    # **fig8_props
+    allow_rescale_x = True,
+    plot_against_k= True,
+    # discrete_colors = True,
 )
-ax.get_legend().remove()
+ax.legend(handlelength=0.7)
 # ax_a.set_ylim(*DS_OVERLAPPED_YLIM)
 # ax_a.yaxis.set_major_locator(ticks_0p5)
 ax.set_xlim(1.3e-1, 3.5e1)
+ax.set_ylim(0.9, 1.65)
 
+ax.set_ylabel(r'$D^\mathrm{short}(k) \: / \: D^\mathrm{short}_\mathrm{self}$')
 
 common.save_fig(fig, f'workflows/thesis/figures/intro_Dk.pdf', hide_metadata=True)
+common.save_fig(fig, f'workflows/thesis/figures/intro_Dk.png')

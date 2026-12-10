@@ -3,7 +3,7 @@ import numpy as np
 import scipy.optimize
 import common
 import scipy.integrate, scipy.special, scipy.optimize, scipy.signal
-import sDFT_interactions
+# import sDFT_interactions
 import tqdm
 import sys
 
@@ -51,14 +51,14 @@ if __name__ == '__main__':
         data = common.load(f'box_counting/data/counted_{file}.npz')
         N2_mean = data['N2_mean']
         N2_std  = data['N2_std']
-        N_stats = data['N_stats']
+        # N_stats = data['N_stats']
         sigma = data['particle_diameter']
-        phi = data['pack_frac']
+        phi = data['pack_frac_given']
         time_step    = data['time_step']
 
-        box_sizes = N_stats[:, 0]
-        N_mean    = N_stats[:, 1]
-        N_var     = N_stats[:, 2]
+        box_sizes = data['box_sizes']
+        N_mean    = data['N_mean']
+        N_var     = data['N_var']
 
         num_timesteps = N2_mean.shape[1]
         num_boxes     = N2_mean.shape[0]
@@ -101,40 +101,41 @@ if __name__ == '__main__':
             # late_fit_func = lambda t, a, b: (a - 3.35*t) - np.log(1 + np.exp(a - 3.35*t))
             # ^^^^ this is not okay!!!!!!!!
 
-            MIN_M2_INDEX = 8
-            
-            M2_index = None
-            M2_index = None
-            M1_index = None
-            D0 = None
+            if False:
+                MIN_M2_INDEX = 8
+                
+                M2_index = None
+                M2_index = None
+                M1_index = None
+                D0 = None
 
-            if file == 'eleanorlong':
-                M2_index = min(int(300 * L), t.shape[0]-1)
-                M2_index = max(M2_index, MIN_M2_INDEX)
-                M1_index = M2_index // 2 # t is linear so we can just halve the index to halve the time
-                D0 = 0.028
-            if file == 'alice0.02':
-                M2_index = min(int(60 * L), t.shape[0]-1)
-                M2_index = max(M2_index, MIN_M2_INDEX)
-                M1_index = M2_index // 2 # t is linear so we can just halve the index to halve the time
-                D0 = 0.0416
-            if file == 'alice0.02_overlapped3':
-                M2_index = min(int(100 * L), t.shape[0]-1)
-                M2_index = max(M2_index, MIN_M2_INDEX)
-                M1_index = M2_index // 2 # t is linear so we can just halve the index to halve the time
-                D0 = 0.0416
-            elif file == 'alice0.34':
-                M2_index = min(int(40 * L), t.shape[0]-1)
-                M2_index = max(M2_index, MIN_M2_INDEX)
-                M1_index = M2_index // 2 # t is linear so we can just halve the index to halve the time
-                D0 = 0.0310
-            elif file == 'alice0.66':
-                M2_index = min(int(200 * L), t.shape[0]-1)
-                M2_index = max(M2_index, MIN_M2_INDEX)
-                M1_index = M2_index // 2 # t is linear so we can just halve the index to halve the time
-                D0 = 0.0175
+                if file == 'eleanorlong':
+                    M2_index = min(int(300 * L), t.shape[0]-1)
+                    M2_index = max(M2_index, MIN_M2_INDEX)
+                    M1_index = M2_index // 2 # t is linear so we can just halve the index to halve the time
+                    D0 = 0.028
+                if file == 'alice0.02':
+                    M2_index = min(int(60 * L), t.shape[0]-1)
+                    M2_index = max(M2_index, MIN_M2_INDEX)
+                    M1_index = M2_index // 2 # t is linear so we can just halve the index to halve the time
+                    D0 = 0.0416
+                if file == 'alice0.02_overlapped3':
+                    M2_index = min(int(100 * L), t.shape[0]-1)
+                    M2_index = max(M2_index, MIN_M2_INDEX)
+                    M1_index = M2_index // 2 # t is linear so we can just halve the index to halve the time
+                    D0 = 0.0416
+                elif file == 'alice0.34':
+                    M2_index = min(int(40 * L), t.shape[0]-1)
+                    M2_index = max(M2_index, MIN_M2_INDEX)
+                    M1_index = M2_index // 2 # t is linear so we can just halve the index to halve the time
+                    D0 = 0.0310
+                elif file == 'alice0.66':
+                    M2_index = min(int(200 * L), t.shape[0]-1)
+                    M2_index = max(M2_index, MIN_M2_INDEX)
+                    M1_index = M2_index // 2 # t is linear so we can just halve the index to halve the time
+                    D0 = 0.0175
 
-            assert M2_index - M1_index > 3, f'M2_index = {M2_index}, M1_index = {M1_index}, t.shape[0]-1 = {t.shape[0]-1}'
+                assert M2_index - M1_index > 3, f'M2_index = {M2_index}, M1_index = {M1_index}, t.shape[0]-1 = {t.shape[0]-1}'
 
             # ^^^^ this is the fundamental problem
 
@@ -187,7 +188,8 @@ if __name__ == '__main__':
             # assert late_integral >= 0, f'late_integral = {late_integral} for L={L}'
 
             # data integral
-            data_integral = scipy.integrate.trapezoid(T_integrand[1:M2_index], t[1:M2_index])
+            if False:
+                data_integral = scipy.integrate.trapezoid(T_integrand[1:M2_index], t[1:M2_index])
 
             # scipy.integrate.quad(early_func, 0, t[1])
             # T_of_Ls[box_size_index] = 2 * (scipy.integrate.quad(fit_func, 0, t[1])[0] + scipy.integrate.trapezoid(T_int[1:], t[1:])) # countoscope eq. 8
@@ -209,27 +211,28 @@ if __name__ == '__main__':
             # assert late_integral >= 0, f'late_integral = {late_integral} for L={L}'
 
             # late integral: countoscope SI fit
-            late_fit_func = lambda t, a, b: (a - b*t) - np.log(1 + np.exp(a - b*t))
-            late_fit_xdata =     np.log(t          [M1_index:M2_index])
-            late_fit_ydata = 2 * np.log(T_integrand[M1_index:M2_index])
-            assert late_fit_xdata.size > 3
-            late_popt, late_pcov = scipy.optimize.curve_fit(late_fit_func, late_fit_xdata, late_fit_ydata)
-            late_fit_func_real = lambda t, a, b: np.exp(0.5 * late_fit_func(np.log(t), a, b))
-            t_fit_late = np.logspace(np.log10(t[M1_index]), np.log10(t.max()))
-            # t_fit_late = np.logspace(-2, np.log10(t.max()))
-            assert np.all(late_fit_func_real(t_fit_late, *late_popt) > 0), f'some of late_fit_func_real were negative for L={L}'
-            late_integral = scipy.integrate.quad(late_fit_func_real, t[M2_index], t.max(), args=tuple(late_popt))[0]
-            # print('isneg', late_fit_func_real(np.inf, *late_popt))
-            # print('isneg', late_fit_func_real(1e10, *late_popt))
-            t_to_inf = np.logspace(np.log10(t[M1_index]), 15, 1000)
-            lf = late_fit_func_real(t_to_inf, *late_popt)
-            assert np.all(lf >= 0)
+            if False:
+                late_fit_func = lambda t, a, b: (a - b*t) - np.log(1 + np.exp(a - b*t))
+                late_fit_xdata =     np.log(t          [M1_index:M2_index])
+                late_fit_ydata = 2 * np.log(T_integrand[M1_index:M2_index])
+                assert late_fit_xdata.size > 3
+                late_popt, late_pcov = scipy.optimize.curve_fit(late_fit_func, late_fit_xdata, late_fit_ydata)
+                late_fit_func_real = lambda t, a, b: np.exp(0.5 * late_fit_func(np.log(t), a, b))
+                t_fit_late = np.logspace(np.log10(t[M1_index]), np.log10(t.max()))
+                # t_fit_late = np.logspace(-2, np.log10(t.max()))
+                assert np.all(late_fit_func_real(t_fit_late, *late_popt) > 0), f'some of late_fit_func_real were negative for L={L}'
+                late_integral = scipy.integrate.quad(late_fit_func_real, t[M2_index], t.max(), args=tuple(late_popt))[0]
+                # print('isneg', late_fit_func_real(np.inf, *late_popt))
+                # print('isneg', late_fit_func_real(1e10, *late_popt))
+                t_to_inf = np.logspace(np.log10(t[M1_index]), 15, 1000)
+                lf = late_fit_func_real(t_to_inf, *late_popt)
+                assert np.all(lf >= 0)
 
             
-            T_of_Ls[box_size_index] = 2 * (early_integral + data_integral + late_integral) # countoscope eq. 8
-            # T_of_Ls[box_size_index] = 2 * (early_integral + data_integral) # countoscope eq. 8
-            alpha_T = 0.561244
-            D_of_Ls[box_size_index] = alpha_T * L**2 / (4 * T_of_Ls[box_size_index]) # countoscope eq. 9
+                T_of_Ls[box_size_index] = 2 * (early_integral + data_integral + late_integral) # countoscope eq. 8
+                # T_of_Ls[box_size_index] = 2 * (early_integral + data_integral) # countoscope eq. 8
+                alpha_T = 0.561244
+                D_of_Ls[box_size_index] = alpha_T * L**2 / (4 * T_of_Ls[box_size_index]) # countoscope eq. 9
 
 
             # popt_full, pcov_full = scipy.optimize.curve_fit(integrand_full, t[:M2_index], T_integrand[:M2_index], maxfev=2000)
@@ -282,48 +285,49 @@ if __name__ == '__main__':
 
                 line = integrand_ax.plot(t[1:], T_integrand[1:], label=f'L={L:.2f}', zorder=5)
                 
-                t_fit_early = np.logspace(-2, np.log10(t[1]))
-                # integrand_ax.plot(t_fit_early, early_fit_func(t_fit_early, *early_popt), color=line[0].get_color(), linestyle=':')
-                
-                # integrand_ax.plot(t_fit_late, late_fit_func_real(t_fit_late, *late_popt), color=line[0].get_color(), linestyle=':', linewidth=3)
-                
-                t_to_inf = np.logspace(np.log10(t[M1_index]), 5)
-                # integrand_ax.plot(t_to_inf, integrand_theorys[box_size_index, :], color=line[0].get_color(), linestyle=':', linewidth=3)
+                if False:
+                    t_fit_early = np.logspace(-2, np.log10(t[1]))
+                    # integrand_ax.plot(t_fit_early, early_fit_func(t_fit_early, *early_popt), color=line[0].get_color(), linestyle=':')
+                    
+                    # integrand_ax.plot(t_fit_late, late_fit_func_real(t_fit_late, *late_popt), color=line[0].get_color(), linestyle=':', linewidth=3)
+                    
+                    t_to_inf = np.logspace(np.log10(t[M1_index]), 5)
+                    # integrand_ax.plot(t_to_inf, integrand_theorys[box_size_index, :], color=line[0].get_color(), linestyle=':', linewidth=3)
 
-                # integrand_ax.plot(t_C_N_theory, integrand_theory(t_C_N_theory), color=line[0].get_color(), linewidth=0.8, zorder=5, alpha=1)
-                
-                
-                integrand_ax.legend(fontsize=8)
-                integrand_ax.loglog()
-                integrand_ax.set_xlabel('$t$')
-                # print(L, *late_popt)
-                
-                # log_derivative = np.gradient(T_integrand) / T_integrand
-                # log_derivative = scipy.signal.medfilt(log_derivative, 499)
-                # minima_indices, props = scipy.signal.find_peaks(-log_derivative)
-                # # integrand_ax.vlines(t[minima_indices[0]], -0.02, 1,    color=line[0].get_color(), linestyle=':')
-                # extra_ax    .vlines(t[minima_indices[0]], -0.02, 0.01, color=line[0].get_color(), linestyle=':')
+                    # integrand_ax.plot(t_C_N_theory, integrand_theory(t_C_N_theory), color=line[0].get_color(), linewidth=0.8, zorder=5, alpha=1)
+                    
+                    
+                    integrand_ax.legend(fontsize=8)
+                    integrand_ax.loglog()
+                    integrand_ax.set_xlabel('$t$')
+                    # print(L, *late_popt)
+                    
+                    # log_derivative = np.gradient(T_integrand) / T_integrand
+                    # log_derivative = scipy.signal.medfilt(log_derivative, 499)
+                    # minima_indices, props = scipy.signal.find_peaks(-log_derivative)
+                    # # integrand_ax.vlines(t[minima_indices[0]], -0.02, 1,    color=line[0].get_color(), linestyle=':')
+                    # extra_ax    .vlines(t[minima_indices[0]], -0.02, 0.01, color=line[0].get_color(), linestyle=':')
 
-                # extra_ax.plot(t[1:], log_derivative[1:])
-                # extra_ax.semilogx()
+                    # extra_ax.plot(t[1:], log_derivative[1:])
+                    # extra_ax.semilogx()
 
-                # full sDFT (provided D0)
-                t_theory = np.logspace(np.log10(t[1]), np.log10(t[-1]))
-                full_theory_N2 = lambda t, D0 : sDFT_interactions.sDFT_interactions(L=L, t=t, phi=phi, D0=D0, sigma=sigma) * 2 * N_mean[box_size_index]
-                #                                                                                                          ^^^ these bits actually do nothing cause we take the ratio later
-                full_theory_integrand = lambda t, D0 : (1 - 0.5 * full_theory_N2(t, D0) / (full_theory_N2(np.inf, D0)/2) )**2
-                #                                                         ^^^^^^^^^^^^^^^^^^^^^^^^ should be N_var
-                # integrand_ax.plot(t_theory, full_theory_integrand(t_theory, D0), color='black', linewidth=1, label='sDFT inter. (no fit)' if box_size_index==0 else None)
+                    # full sDFT (provided D0)
+                    t_theory = np.logspace(np.log10(t[1]), np.log10(t[-1]))
+                    full_theory_N2 = lambda t, D0 : sDFT_interactions.sDFT_interactions(L=L, t=t, phi=phi, D0=D0, sigma=sigma) * 2 * N_mean[box_size_index]
+                    #                                                                                                          ^^^ these bits actually do nothing cause we take the ratio later
+                    full_theory_integrand = lambda t, D0 : (1 - 0.5 * full_theory_N2(t, D0) / (full_theory_N2(np.inf, D0)/2) )**2
+                    #                                                         ^^^^^^^^^^^^^^^^^^^^^^^^ should be N_var
+                    # integrand_ax.plot(t_theory, full_theory_integrand(t_theory, D0), color='black', linewidth=1, label='sDFT inter. (no fit)' if box_size_index==0 else None)
 
 
-                # full sDFT (fit to D0)
-                full_theory_N2 = lambda t, D0 : sDFT_interactions.sDFT_interactions(L=L, t=t, phi=phi, D0=D0, sigma=sigma)
-                full_theory_integrand = lambda t, D0 : (1 - 0.5 * full_theory_N2(t, D0) / (full_theory_N2(np.inf, D0)/2) )**2
-                #                                                         ^^^^^^^^^^^^^^^^^^^^^^^^ should be N_var
-                
-                fitting_points = common.exponential_integers(1, M2_index)
-                popt_full, pcov_full = scipy.optimize.curve_fit(full_theory_integrand, t[fitting_points], T_integrand[fitting_points])
-                print(popt_full)
+                    # full sDFT (fit to D0)
+                    full_theory_N2 = lambda t, D0 : sDFT_interactions.sDFT_interactions(L=L, t=t, phi=phi, D0=D0, sigma=sigma)
+                    full_theory_integrand = lambda t, D0 : (1 - 0.5 * full_theory_N2(t, D0) / (full_theory_N2(np.inf, D0)/2) )**2
+                    #                                                         ^^^^^^^^^^^^^^^^^^^^^^^^ should be N_var
+                    
+                    fitting_points = common.exponential_integers(1, M2_index)
+                    popt_full, pcov_full = scipy.optimize.curve_fit(full_theory_integrand, t[fitting_points], T_integrand[fitting_points])
+                    print(popt_full)
                 # integrand_ax.plot(t_theory, full_theory_integrand(t_theory, *popt_full), color='black', linestyle='dotted', linewidth=1, label='sDFT inter. fit D' if box_size_index==0 else None)
 
 
@@ -341,3 +345,4 @@ if __name__ == '__main__':
         # integrand_fig.savefig('figures_png/integrand.png', dpi=300)
         integrand_ax.set_title(fr'{file} timescale integrand, $\phi={phi:.3f}$, $\sigma={sigma}$')
         integ_fig.savefig(f'box_counting/figures_png/C_N_{file}.png', dpi=300)
+        print(f'saved box_counting/figures_png/C_N_{file}.png')

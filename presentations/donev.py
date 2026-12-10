@@ -6,6 +6,7 @@ import matplotlib.offsetbox
 import numpy as np
 
 path = '/home/acarter/presentations/donev/figures'
+path = '/home/acarter/presentations/cecam_mainz/figures'
 
 
 WALL_LONG_COLOR = 'royalblue'
@@ -66,6 +67,7 @@ visualisation.Ds_overlapped_mult.go(
             color=OPEN_SHORT_COLOR,
             label=r'potential confinement, $t=1\mathrm{{s}}$',
             # msd = 'ld_hydro_nbody_open_0.114_L2560_t1h_1',
+            msd = 0.11,
         ),
         dict(
             file='ld_hydro_nbody_open_0.114_L2560_t8h_32',
@@ -75,6 +77,7 @@ visualisation.Ds_overlapped_mult.go(
             color=OPEN_LONG_COLOR,
             label=r'potential confinement, $t=1024\mathrm{{s}}$',
             # msd = 'ld_hydro_nbody_open_0.114_L2560_t1h_1',
+            msd = 0.11,
         ),
         dict(
             file='ld_hydro_nbody_0.114_L2560_t450_1',
@@ -88,15 +91,15 @@ visualisation.Ds_overlapped_mult.go(
     ),
     ax = ax,
     plot_against_k=True,
-    allow_rescale_y=False,
+    allow_rescale_y=True,
     # labels=('hydro above')
     legend_fontsize=7,
     show_twin_k_axis=False,
     discrete_colors=True,
     allow_rescale_x=True
 )
-# ax.set_ylim(0.8, 8.2) # with rescale
-ax.set_ylim(0.03, 0.1) # without rescale (ignore divergent curve)
+ax.set_ylim(0.8, 8.2) # with rescale
+# ax.set_ylim(0.03, 0.1) # without rescale (ignore divergent curve)
 ax.set_xlim(6e-2, 3e1)
 ax.semilogy()
 common.add_exponential_index_indicator(ax, -1, (2.3e-1, 5e0), 'k', x_limits=(3e-2, 3.5e-1), )

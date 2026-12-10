@@ -1,4 +1,4 @@
-import countoscope_old as countoscope
+import countoscope_private as countoscope
 import numpy as np
 import time
 import common
@@ -25,6 +25,9 @@ def calc_and_save(file, box_sizes_x, box_sizes_y, sep_sizes_x, sep_sizes_y, data
     time_values = np.unique(particles[:, 2])
     assert time_values[0] == 0
     assert time_values[1] == 1
+
+    if particles.shape[1] == 4:
+        particles = particles[:, :3] # dumb but whatever, countoscope_private expects 3 columns
 
     results = countoscope.calculate_N1N2(
         data=particles,

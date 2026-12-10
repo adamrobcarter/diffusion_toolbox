@@ -10,12 +10,23 @@ SHOW_ERRORBARS = True
 SHOW_FULL_FIT = False
 FIT_MIN_NUM_TIMESTEPS = 50
 
-def go(file, show_errorbars=False, show_fit=False, SHOW_SHORT_FIT=True, SHOW_LONG_FIT=False, export_destination=None):
+def go(file, show_errorbars=False, show_fit=False, show_short_fit=True, show_long_fit=False, export_destination=None, dimensions_to_plot=None,
+       long_start=None, long_end=None):
     data = common.load(f'MSD/data/msd_xyz_{file}.npz')
     all_msd        = data['msd']
     all_msd_unc    = data['msd_unc']
     t              = data['t']
     num_dimensions = data['dimension']
+
+    if long_start is None:
+        long_start = t[t.size//10]
+    if long_end is None:
+        long_end = t[-2]
+
+    if dimensions_to_plot is not None:
+        assert max(dimensions_to_plot) < num_dimensions, f'max(dimensions_to_plot) = {max(dimensions_to_plot)} >= num_dimensions = {num_dimensions}'
+    else:
+        dimensions_to_plot = range(num_dimensions)
 
     print('nan', common.nanfrac(all_msd))
 
@@ -28,7 +39,7 @@ def go(file, show_errorbars=False, show_fit=False, SHOW_SHORT_FIT=True, SHOW_LON
 
     fig, ax = plt.subplots(1, 1, figsize=(4.5, 4))
 
-    for dimension in range(num_dimensions):
+    for dimension in dimensions_to_plot:
         print('xyz'[dimension])
         # ax.errorbar(t[1:], msd[1:], msd_unc[1:], linestyle='none', marker='none', color='lightskyblue')
         color=common.tab_color(dimension)
@@ -58,7 +69,7 @@ def go(file, show_errorbars=False, show_fit=False, SHOW_SHORT_FIT=True, SHOW_LON
         
         # common.save_fig(fig, f'/home/acarter/presentations/cin_first/figures/msd_nofit_{file}.pdf', hide_metadata=True)
         
-        fits = fit_msd(t, msd, msd_unc)
+        fits = fit_msd(t, msd, msd_unc, long_start, long_end)
 
         print('  first D=' + common.format_val_and_unc(fits['first']['D'], fits['first']['D_unc'], sigfigs=3))
 
@@ -67,11 +78,11 @@ def go(file, show_errorbars=False, show_fit=False, SHOW_SHORT_FIT=True, SHOW_LON
                 ax.plot(fits['full']['t'], fits['full']['MSD'], color=common.FIT_COLOR, linewidth=1, label='fit')
                 print('  fit D=' + common.format_val_and_unc(fits['full']['D'], fits['full']['D_unc'], sigfigs=3))
 
-            if SHOW_SHORT_FIT:
+            if show_short_fit:
                 ax.plot(fits['short']['t'], fits['short']['MSD'], color=common.FIT_COLOR, linewidth=1, label='short fit')
                 print('  fit short D=' + common.format_val_and_unc(fits['short']['D'], fits['short']['D_unc'], sigfigs=3))
 
-            if SHOW_LONG_FIT:
+            if show_long_fit:
                 ax.plot(fits['long']['t'], fits['long']['MSD'], color=common.FIT_COLOR, linewidth=1, label='long fit')
                 print('  fit long D=' + common.format_val_and_unc(fits['long']['D'], fits['long']['D_unc'], sigfigs=3))
 
@@ -106,14 +117,16 @@ def go(file, show_errorbars=False, show_fit=False, SHOW_SHORT_FIT=True, SHOW_LON
     ax.legend()
     ax.grid(alpha=0.3)
 
-    filename = f'msd_xyz_{file}'
+    dimensionpart = ''.join(['xyz'[d] for d in dimensions_to_plot])
+
+    filename = f'msd_{dimensionpart}_{file}'
     if show_fit:
         filename += '_fit'
     if export_destination:
         common.save_fig(fig, export_destination, hide_metadata=True)
     common.save_fig(fig, f'MSD/figures_png/{filename}.png')
 
-def fit_msd(t, msd, msd_unc):
+def fit_msd(t, msd, msd_unc, long_start, long_end):
     ret = {}
 
     if t.size > FIT_MIN_NUM_TIMESTEPS:
@@ -148,7 +161,7 @@ def fit_msd(t, msd, msd_unc):
         # print(f'short fit: D={popt_short[0]:.4f}')
 
         ######### long fit ###########
-        fitting_points_long = common.exponential_integers(t.size//10, t.size-1)
+        fitting_points_long = common.exponential_integers(np.argmax(t > long_start), np.argmax(t > long_end))
         func_long = lambda t, D, a: 4*D*t + a
         popt_long, pcov_long = scipy.optimize.curve_fit(func_long, t[fitting_points_long], msd[fitting_points_long])
         
@@ -174,6 +187,6 @@ def fit_msd(t, msd, msd_unc):
     return ret
 
 if __name__ == '__main__':
-    for file in common.files_from_argv('MSD/data', 'msd_'):
+    for file in common.files_from_argv('MSD/data', 'msd_xyz_'):
         go(file, show_errorbars=SHOW_ERRORBARS, show_fit=SHOW_FULL_FIT)
         

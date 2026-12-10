@@ -49,7 +49,7 @@ if __name__ == '__main__':
                  # 9um Si in PMMA
                  diameter=17
                  minmass=1
-            elif file.startswith("faxtor2_0023_0000_0002"):
+            elif file.startswith("faxtor2_0023_0000_0002") or file.startswith("faxtor2_0033_0000_0006"):
                  # 9um Si in bulk
                  diameter=17
                  minmass=2

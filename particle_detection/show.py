@@ -6,11 +6,6 @@ import tqdm
 import preprocessing.stack_movie
 #import scattering_functions
 
-# CROP = 150
-# X_START = 250
-# Y_START = 50
-CROP = False
-
 REMOVE_BKG = False
 SHOW_AS_HOLLOW = True
 
@@ -37,7 +32,11 @@ def find_color(row, bhwindow=False, window_size_x=None, window_size_y=None, chan
 
 def add_particle_outlines(ax, particles, data, timestep, particle_diameter, channel=None, outline=True,
                           window_size_x=None, window_size_y=None, bhwindow=False, color=None):
-    # radius can be None
+    """
+    :param window_size_x: only used for coloring if bhwdindow is True
+    :param window_size_y: only used for coloring if bhwdindow is True
+    :param bhwindow: if True, use a blackman-harris window to fade out the outlines at the edges of the image
+    """
 
     assert particles.size
 
@@ -53,6 +52,7 @@ def add_particle_outlines(ax, particles, data, timestep, particle_diameter, chan
 
     x = particles[particles_at_t, x_column]
     y = particles[particles_at_t, y_column]
+    print(f'adding {x.size} particle outlines')
 
     # assert np.all(x <= window_size_x), f'max x = {x.max()}, window_size_x = {window_size_x}'
     # assert np.all(x >= 0),             f'min x = {x.min()}'
@@ -60,7 +60,7 @@ def add_particle_outlines(ax, particles, data, timestep, particle_diameter, chan
     # assert np.all(y >= 0),             f'min y = {y.min()}'
     print('assertions removed')
 
-    x = window_size_x - x
+    # x = window_size_x - x
     # i think this probably happens because when we plot the image the origin is bottom left
     # but when trackpy does the positions it's top left, or something
 
@@ -74,6 +74,7 @@ def add_particle_outlines(ax, particles, data, timestep, particle_diameter, chan
     # cross = False
     # if cross:
     #     pass
+
     if outline:
         circles = [plt.Circle((x[i], y[i]), edgecolor=color, facecolor='none', radius=radius*2, linewidth=0.4, alpha=alpha*alpha_mult) for i in range(particles_at_t.sum())]
         assert len(circles)
@@ -85,9 +86,10 @@ def add_particle_outlines(ax, particles, data, timestep, particle_diameter, chan
 
     ax.add_collection(c)
 
-def add_particle_tracks(ax, particles, timestep, dimension, window_size_x, window_size_y):
+def add_particle_tracks(ax, particles, timestep, dimension, min_track_length=0):
     assert particles.size
     assert particles.size < 1e8, 'trying to plot tracks for this big a dataset is foolish'
+
 
     # before_t = particles[:, dimension] <= timestep
     
@@ -97,26 +99,42 @@ def add_particle_tracks(ax, particles, timestep, dimension, window_size_x, windo
     time_column = dimension
     id_column = dimension + 1
 
+    total_length = 0
+
     for i, id in enumerate(np.unique(particles[:, id_column])):
     # for i, id in enumerate(tqdm.tqdm(np.unique(particles[:, dimension + 1]))):
 
         particles_this_id = particles[particles[:, id_column] == id, :]
+
+        if particles_this_id.shape[0] < min_track_length:
+            continue
+
         particles_this_time = particles_this_id[particles_this_id[:, time_column] <= timestep, :]
-        x = window_size_x - particles_this_time[:, 0]# - X_START
+        x = particles_this_time[:, 0]# - X_START
+        # x = window_size_x - particles_this_time[:, 0]# - X_START
         ## ^^^^^^^^^^^^^^ this again si because trackpy uses top left as origin
         # not bottom left, really you should correct that in the particle detection
         y = particles_this_time[:, 1]# - Y_START
 
-        ax.plot(x, y, linewidth=2, zorder=-1) # zorder so we're behind the lines if we plot them
+        total_length += x.size
+
+        ax.plot(x, y, linewidth=2, zorder=1) # zorder was -1 (so we're behind the lines if we plot them)
         # ax.plot(x, 1024 - y) # please don't ask me
+        # might that 
 
         # if i > 500:
         #     break
+    print('added tracks of total length', total_length, 'for', np.unique(particles[:, id_column]).size, 'particles')
     
 
-def go(file, ax, fig, bhwindow=False):
-    # need to pass `fig` so that we can resize it to fit the size of the data
-    
+def go(file, ax, fig, bhwindow=False, show_as_hollow=SHOW_AS_HOLLOW, scale_bar=True, xlim=None, ylim=None,
+       particle_color=None, scale_bar_color='black'):
+    """
+    :param fig: needed to we can resize it to fit the shape of the image.
+        if you don't want the fig size changed, pass None
+    """
+
+
     filename_particles = file
     if file.endswith('_first'):
         filename_particles = file.split('_first')[0]
@@ -126,6 +144,13 @@ def go(file, ax, fig, bhwindow=False):
     radius    = data_particles.get('radius', np.zeros(particles.shape[0]))
     time_step = data_particles['time_step']
     channel   = data_particles.get('channel')
+
+    if xlim is None:
+        xlim = (0, data_particles['window_size_x'])
+    if ylim is None:
+        ylim = (0, data_particles['window_size_y'])
+    ax.set_xlim(*xlim) # need to be done before the scale bar
+    ax.set_ylim(*ylim)
 
     try:
         data_stack = common.load(f'preprocessing/data/stack_{file}.npz')
@@ -153,8 +178,8 @@ def go(file, ax, fig, bhwindow=False):
 
     def add_outlines(timestep, ax):
         add_particle_outlines(ax, particles, data_particles, timestep, particle_diameter=data_particles.get('particle_diameter', 3),
-                                  channel=channel, outline=SHOW_AS_HOLLOW, window_size_x=data_particles['window_size_x'], window_size_y=data_particles['window_size_y'],
-                                  bhwindow=bhwindow)
+                                  channel=channel, outline=show_as_hollow, window_size_x=data_particles['window_size_x'], window_size_y=data_particles['window_size_y'],
+                                  bhwindow=bhwindow, color=particle_color)
 
     figsize = 4 * np.array([data_particles['window_size_x'], data_particles['window_size_y']]) / data_particles['window_size_x']
         # figsize=None
@@ -181,7 +206,11 @@ def go(file, ax, fig, bhwindow=False):
 
         preprocessing.stack_movie.show_single_frame(file, ax=ax, frame=frame, pixel_size=pixel_size,
                                                         window_size_x=data_particles['window_size_x'], window_size_y=data_particles['window_size_y'],
-                                                        hide_scale_bar=True)
+                                                        hide_scale_bar=not scale_bar)
+    else:
+        # need to add the scale bar potentially
+        if scale_bar:
+            common.add_scale_bar(ax, color=scale_bar_color)
 
     add_outlines(0, ax)
 
@@ -191,9 +220,5 @@ if __name__ == '__main__':
         fig, ax = plt.subplots(1, 1)
 
         go(file, ax, fig)
-
-        if CROP:
-            ax.set_xlim(X_START*pixel_size, (X_START+CROP)*pixel_size)
-            ax.set_ylim(Y_START*pixel_size, (Y_START+CROP)*pixel_size)
 
         common.save_fig(fig, f'particle_detection/figures_png/frame1_{file}.png', dpi=300, only_plot=True)

@@ -16,6 +16,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker
 import matplotlib.gridspec
 import cmocean
+import numpy as np
 
 
 path = 'presentations/paper1'
@@ -26,7 +27,7 @@ plt.rcParams.update({'axes.labelsize': 12})
 # DS_OVERLAPPED_XLIM = (0.1, 50)
 from presentations.paper1 import DS_OVERLAPPED_XLIM, DS_OVERLAPPED_XLIM_K, DS_OVERLAPPED_XLIM_L_FOR_FKT, DS_OVERLAPPED_XLIM1280, DS_OVERLAPPED_XLIM_L_FOR_FKT1280, \
     DS_OVERLAPPED_YLIM, DS_OVERLAPPED_YLIM_FKT, DS_OVERLAPPED_YLIM_FKT_SMALL, \
-    COLOR_PHI011, COLOR_PHI011_THEORY, COLOR_PHI002, COLOR_PHI011_alt, \
+    COLOR_PHI011, COLOR_PHI011_THEORY, COLOR_PHI002, COLOR_PHI011_alt, COLOR_PHI011_THEORY, \
     MARKER_COUNTING, MARKER_PHENOMFIT, MARKER_FKT, \
     LINESTYLE_COUNTING, \
     set_title_sim, set_title_exp, LEGEND_FONTSIZE
@@ -59,24 +60,32 @@ SI_SINGLE_FIGSIZE = (4, 3.5)
 SI_DOUBLE_FIGSIZE = (6.5, 3.5)
 
 # ######################## f divergence movie length ###########################
-# fig, ax = plt.subplots(1, 1, figsize=SI_SINGLE_FIGSIZE)
-# files = ['eleanorlong001_trim1.0', 'eleanorlong001_trim0.5', 'eleanorlong001_trim0.25', 'eleanorlong001_trim0.125', 'eleanorlong001_trim0.0625']
-# file_labels = ['{0:.2g} hours'.format(common.load(f'visualisation/data/Ds_from_f_first_first_{file}.npz')['max_time_hours']) for file in files]
+fig, ax = plt.subplots(1, 1, figsize=(3.5, 3))
+files = ['eleanorlong001_trim1.0', 'eleanorlong001_trim0.5', 'eleanorlong001_trim0.25', 'eleanorlong001_trim0.125', 'eleanorlong001_trim0.0625']
+file_labels = ['{0:.2g} hours'.format(common.load(f'visualisation/data/Ds_from_f_first_first_{file}.npz')['max_time_hours']) for file in files]
 
-# visualisation.Ds_overlapped_mult.go(
-#     files,
-#     sources=['f_first_first'],
-#     ax=ax,
-#     logarithmic_y=True,
-#     plot_against_k=True,
-#     legend_fontsize=7,
-#     # linestyle='-',
-#     file_labels=file_labels,
-#     errorbar_alpha=0,
-#     discrete_colors=False,
-# )
-# common.save_fig(fig, f'{path}/si_f_divergence_movie_length.png', hide_metadata=True)
-# common.save_fig(fig, f'{path}/si_f_divergence_movie_length.pdf', hide_metadata=True)
+visualisation.Ds_overlapped_mult.go(
+    [
+        dict(
+            file = files[i],
+            label = file_labels[i],
+            source = 'f_first_first',
+            color = plt.cm.afmhot(np.interp(i, (0, len(files)-1), (0.15, 0.7)))
+        ) for i in range(len(files))
+    ],
+    ax=ax,
+    logarithmic_y=True,
+    plot_against_k=True,
+    legend_fontsize=8,
+    # linestyle='-',
+    errorbar_alpha=0,
+    discrete_colors=False,
+    allow_rescale_x=True,
+)
+ax.semilogy()
+ax.set_ylim(0.7, 1e3)
+common.save_fig(fig, f'{path}/si_f_divergence_movie_length.png', hide_metadata=True)
+common.save_fig(fig, f'{path}/si_f_divergence_movie_length.pdf', hide_metadata=True)
 
 # # ##########################f(k, t) short vs long #########################
 # fig, ax = plt.subplots(1, 1, figsize=SI_SINGLE_FIGSIZE)
@@ -182,11 +191,11 @@ SI_DOUBLE_FIGSIZE = (6.5, 3.5)
 
 
 ############### plateau vs L ###############
-# """
 # fig, (ax_sim, ax_exp) = plt.subplots(1, 2, figsize=SI_DOUBLE_FIGSIZE)
 
 # plateaus_kwargs = dict(
-#     sources = ['var', 'sDFT']
+#     sources = ['var', 'sDFT'],
+#     colors = [COLOR_PHI011, COLOR_PHI011_THEORY],
 # )
 # plateaus_xlim = (10, 100)
 # plateaus_ylim = (2e1, 2e3)
@@ -213,102 +222,101 @@ SI_DOUBLE_FIGSIZE = (6.5, 3.5)
 
 # common.save_fig(fig, f'{path}/si_plateaus.png', hide_metadata=True)
 # common.save_fig(fig, f'{path}/si_plateaus.pdf', hide_metadata=True)
-# """
 
 
 ############## plateaus rescaled ####################
-fig, ax = plt.subplots(1, 1, figsize=SI_SINGLE_FIGSIZE)
-for Lx, color in [
-    [1280, COLOR_LX_1280],
-    [640,  COLOR_LX_640],
-    [320,  COLOR_LX_320],
-]:
-    box_counting.plateaus.go(
-        f'sim_nohydro_011_L{Lx}_longer_frac_of_window',
-        ax,
-        ['var', 'sDFT'] if Lx==1280 else ['var'],
-        rescale_window=True,
-        label_prefix=f'$L_x = {Lx}\mathrm{{\mu m}}$ ',
-        rescale_sigma=False,
-        colors=[color, 'black'] if Lx==1280 else [color],
-    )
-ax.legend(fontsize=LEGEND_FONTSIZE)
-ax.set_xlim(2e-2, 1e0)
-ax.set_ylim(1e-5, 2e-2)
-ax.set_title('periodic nonhydro')
-common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled.png', hide_metadata=True)
-# common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled.pdf', hide_metadata=True)
+# fig, ax = plt.subplots(1, 1, figsize=SI_SINGLE_FIGSIZE)
+# for Lx, color in [
+#     [1280, COLOR_LX_1280],
+#     [640,  COLOR_LX_640],
+#     [320,  COLOR_LX_320],
+# ]:
+#     box_counting.plateaus.go(
+#         f'sim_nohydro_011_L{Lx}_longer_frac_of_window',
+#         ax,
+#         ['var', 'sDFT'] if Lx==1280 else ['var'],
+#         rescale_window=True,
+#         label_prefix=f'$L_x = {Lx}\mathrm{{\mu m}}$ ',
+#         rescale_sigma=False,
+#         colors=[color, 'black'] if Lx==1280 else [color],
+#     )
+# ax.legend(fontsize=LEGEND_FONTSIZE)
+# ax.set_xlim(2e-2, 1e0)
+# ax.set_ylim(1e-5, 2e-2)
+# ax.set_title('periodic nonhydro')
+# common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled.png', hide_metadata=True)
+# # common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled.pdf', hide_metadata=True)
 
-# nonperiodic version
-fig, ax = plt.subplots(1, 1, figsize=SI_SINGLE_FIGSIZE)
-for Lx, color in [
-    # [1280, COLOR_LX_1280],
-    [640,  COLOR_LX_640],
-    [320,  COLOR_LX_320],
-]:
-    box_counting.plateaus.go(
-        f'sim_nohydro_011_L{Lx}_pot_longer_frac_of_window',
-        ax,
-        ['var', 'sDFT'] if Lx==640 else ['var'],
-        rescale_window=True,
-        label_prefix=f'$L_x = {Lx}\mathrm{{\mu m}}$ ',
-        rescale_sigma=False,
-        colors=[color, 'black'] if Lx==640 else [color],
-    )
-ax.legend(fontsize=LEGEND_FONTSIZE)
-ax.set_xlim(2e-2, 1e0)
-ax.set_ylim(1e-5, 2e-2)
-ax.set_title('nonperiodic nonhydro')
-common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled_nonperiodic.png', hide_metadata=True)
-# common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled_nonperiodic.pdf', hide_metadata=True)
+# # nonperiodic version
+# fig, ax = plt.subplots(1, 1, figsize=SI_SINGLE_FIGSIZE)
+# for Lx, color in [
+#     # [1280, COLOR_LX_1280],
+#     [640,  COLOR_LX_640],
+#     [320,  COLOR_LX_320],
+# ]:
+#     box_counting.plateaus.go(
+#         f'sim_nohydro_011_L{Lx}_pot_longer_frac_of_window',
+#         ax,
+#         ['var', 'sDFT'] if Lx==640 else ['var'],
+#         rescale_window=True,
+#         label_prefix=f'$L_x = {Lx}\mathrm{{\mu m}}$ ',
+#         rescale_sigma=False,
+#         colors=[color, 'black'] if Lx==640 else [color],
+#     )
+# ax.legend(fontsize=LEGEND_FONTSIZE)
+# ax.set_xlim(2e-2, 1e0)
+# ax.set_ylim(1e-5, 2e-2)
+# ax.set_title('nonperiodic nonhydro')
+# common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled_nonperiodic.png', hide_metadata=True)
+# # common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled_nonperiodic.pdf', hide_metadata=True)
 
-# hydro periodic version
-fig, ax = plt.subplots(1, 1, figsize=SI_SINGLE_FIGSIZE)
-for Lx, color in [
-    # [1280, COLOR_LX_1280],
-    [640,  COLOR_LX_640],
-    [320,  COLOR_LX_320],
-]:
-    box_counting.plateaus.go(
-        f'sim_hydro_011_L{Lx}_longer_frac_of_window',
-        ax,
-        ['var', 'sDFT'] if Lx==640 else ['var'],
-        rescale_window=True,
-        label_prefix=f'$L_x = {Lx}\mathrm{{\mu m}}$ ',
-        rescale_sigma=False,
-        colors=[color, 'black'] if Lx==640 else [color],
-    )
-ax.legend(fontsize=LEGEND_FONTSIZE)
-ax.set_xlim(2e-2, 1e0)
-ax.set_ylim(1e-5, 2e-2)
-ax.set_title('periodic hydro')
-common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled_periodic_hydro.png', hide_metadata=True)
-# common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled_periodic.pdf', hide_metadata=True)
+# # hydro periodic version
+# fig, ax = plt.subplots(1, 1, figsize=SI_SINGLE_FIGSIZE)
+# for Lx, color in [
+#     # [1280, COLOR_LX_1280],
+#     [640,  COLOR_LX_640],
+#     [320,  COLOR_LX_320],
+# ]:
+#     box_counting.plateaus.go(
+#         f'sim_hydro_011_L{Lx}_longer_frac_of_window',
+#         ax,
+#         ['var', 'sDFT'] if Lx==640 else ['var'],
+#         rescale_window=True,
+#         label_prefix=f'$L_x = {Lx}\mathrm{{\mu m}}$ ',
+#         rescale_sigma=False,
+#         colors=[color, 'black'] if Lx==640 else [color],
+#     )
+# ax.legend(fontsize=LEGEND_FONTSIZE)
+# ax.set_xlim(2e-2, 1e0)
+# ax.set_ylim(1e-5, 2e-2)
+# ax.set_title('periodic hydro')
+# common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled_periodic_hydro.png', hide_metadata=True)
+# # common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled_periodic.pdf', hide_metadata=True)
 
-# nonperiodic hydro version
-fig, ax = plt.subplots(1, 1, figsize=SI_SINGLE_FIGSIZE)
-for Lx, color in [
-    # [1280, COLOR_LX_1280],
-    [640,  COLOR_LX_640],
-    [320,  COLOR_LX_320],
-]:
-    box_counting.plateaus.go(
-        f'sim_hydro_011_L{Lx}_pot_longer_frac_of_window',
-        ax,
-        ['var', 'sDFT'] if Lx==640 else ['var'],
-        rescale_window=True,
-        label_prefix=f'$L_x = {Lx}\mathrm{{\mu m}}$ ',
-        rescale_sigma=False,
-        colors=[color, 'black'] if Lx==640 else [color],
-    )
-ax.legend(fontsize=LEGEND_FONTSIZE)
-ax.set_xlim(2e-2, 1e0)
-ax.set_ylim(1e-5, 2e-2)
-ax.set_title('nonperiodic hydro')
-common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled_nonperiodic_hydro.png', hide_metadata=True)
-# common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled_nonperiodic.pdf', hide_metadata=True)
+# # nonperiodic hydro version
+# fig, ax = plt.subplots(1, 1, figsize=SI_SINGLE_FIGSIZE)
+# for Lx, color in [
+#     # [1280, COLOR_LX_1280],
+#     [640,  COLOR_LX_640],
+#     [320,  COLOR_LX_320],
+# ]:
+#     box_counting.plateaus.go(
+#         f'sim_hydro_011_L{Lx}_pot_longer_frac_of_window',
+#         ax,
+#         ['var', 'sDFT'] if Lx==640 else ['var'],
+#         rescale_window=True,
+#         label_prefix=f'$L_x = {Lx}\mathrm{{\mu m}}$ ',
+#         rescale_sigma=False,
+#         colors=[color, 'black'] if Lx==640 else [color],
+#     )
+# ax.legend(fontsize=LEGEND_FONTSIZE)
+# ax.set_xlim(2e-2, 1e0)
+# ax.set_ylim(1e-5, 2e-2)
+# ax.set_title('nonperiodic hydro')
+# common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled_nonperiodic_hydro.png', hide_metadata=True)
+# # common.save_fig(fig, f'{path}/si_plateaus_sim_rescaled_nonperiodic.pdf', hide_metadata=True)
 
-ADD crop-.9_frac_of_window
+# ADD crop-.9_frac_of_window
 
 ########################## periodic box size ##################
 # fig, (ax1, ax2) = plt.subplots(1, 2, figsize=SI_DOUBLE_FIGSIZE, sharey='row')
@@ -359,51 +367,51 @@ ADD crop-.9_frac_of_window
 # common.save_fig(fig, f'{path}/si_D_periodic_size.pdf', hide_metadata=True)
 
 ##### nonperiodic version
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=SI_DOUBLE_FIGSIZE, sharey='row')
+# fig, (ax1, ax2) = plt.subplots(1, 2, figsize=SI_DOUBLE_FIGSIZE, sharey='row')
 
-Ls = [640,]
+# Ls = [640,]
 
-kwargs = dict(
-    labels = [f'$L_x={L}\mathrm{{\mu m}}$' for L in Ls],
-    # colors = [[cmocean.cm.ice((len(Ls)-i)/len(Ls))] for i in range(len(Ls))]
-    # colors = [[COLOR_LX_320], [COLOR_LX_640], [COLOR_LX_1280]]#, [cmocean.cm.ice(0.1)]],
-    colors = [COLOR_LX_640]#, [cmocean.cm.ice(0.1)]],
-)
-xlim = (10, 100)
-ylim = (2e1, 2e3)
-
-visualisation.Ds_overlapped_mult.go(
-    [(f'sim_nohydro_011_L{L}_pot_longer_mergedD', 'timescaleint_nofit_cropped_var') for L in Ls],
-    ax      = ax1,
-    markers = MARKER_COUNTING,
-    **kwargs
-)
-ax1.set_ylim(DS_OVERLAPPED_YLIM)
-ax1.set_xlim(DS_OVERLAPPED_XLIM1280)
-ax_label(ax1, 'a', x=0.95)
-# ax_sim.set_xlim(plateaus_xlim)
-# ax_sim.set_ylim(plateaus_ylim)
-# ax_sim.tick_params(axis='x', which='minor', labelbottom=False)
+# kwargs = dict(
+#     labels = [f'$L_x={L}\mathrm{{\mu m}}$' for L in Ls],
+#     # colors = [[cmocean.cm.ice((len(Ls)-i)/len(Ls))] for i in range(len(Ls))]
+#     # colors = [[COLOR_LX_320], [COLOR_LX_640], [COLOR_LX_1280]]#, [cmocean.cm.ice(0.1)]],
+#     colors = [COLOR_LX_640]#, [cmocean.cm.ice(0.1)]],
+# )
+# xlim = (10, 100)
+# ylim = (2e1, 2e3)
 
 # visualisation.Ds_overlapped_mult.go(
-#     # files   = [f'sim_nohydro_011_L{L}_mixt' for L in Ls],
-#     files   = [f'sim_nohydro_011_L{L}_pot_longer_mergedD' for L in Ls],
-#     sources = ['f_first_first'],
-#     [(f'sim_nohydro_011_L{L}_pot_longer_mergedD', 'f_first_first') for L in Ls]
-#     ax      = ax2,
-#     markers = MARKER_FKT,
-#     disable_ylabel=True,
+#     [(f'sim_nohydro_011_L{L}_pot_longer_mergedD', 'timescaleint_nofit_cropped_var') for L in Ls],
+#     ax      = ax1,
+#     markers = MARKER_COUNTING,
 #     **kwargs
 # )
-ax2.set_xlim(DS_OVERLAPPED_XLIM_L_FOR_FKT1280)
-ax2.set_ylim(DS_OVERLAPPED_YLIM_FKT)
-ax_label(ax2, 'b', x=0.95)
-# ax_exp.set_xlim(plateaus_xlim)
-# ax_exp.set_ylim(plateaus_ylim)
-# ax_exp.tick_params(axis='x', which='minor', labelbottom=False)
+# ax1.set_ylim(DS_OVERLAPPED_YLIM)
+# ax1.set_xlim(DS_OVERLAPPED_XLIM1280)
+# ax_label(ax1, 'a', x=0.95)
+# # ax_sim.set_xlim(plateaus_xlim)
+# # ax_sim.set_ylim(plateaus_ylim)
+# # ax_sim.tick_params(axis='x', which='minor', labelbottom=False)
 
-common.save_fig(fig, f'{path}/si_D_periodic_size_nonperiodic.png', hide_metadata=True)
-common.save_fig(fig, f'{path}/si_D_periodic_size_nonperiodic.pdf', hide_metadata=True)
+# # visualisation.Ds_overlapped_mult.go(
+# #     # files   = [f'sim_nohydro_011_L{L}_mixt' for L in Ls],
+# #     files   = [f'sim_nohydro_011_L{L}_pot_longer_mergedD' for L in Ls],
+# #     sources = ['f_first_first'],
+# #     [(f'sim_nohydro_011_L{L}_pot_longer_mergedD', 'f_first_first') for L in Ls]
+# #     ax      = ax2,
+# #     markers = MARKER_FKT,
+# #     disable_ylabel=True,
+# #     **kwargs
+# # )
+# ax2.set_xlim(DS_OVERLAPPED_XLIM_L_FOR_FKT1280)
+# ax2.set_ylim(DS_OVERLAPPED_YLIM_FKT)
+# ax_label(ax2, 'b', x=0.95)
+# # ax_exp.set_xlim(plateaus_xlim)
+# # ax_exp.set_ylim(plateaus_ylim)
+# # ax_exp.tick_params(axis='x', which='minor', labelbottom=False)
+
+# common.save_fig(fig, f'{path}/si_D_periodic_size_nonperiodic.png', hide_metadata=True)
+# common.save_fig(fig, f'{path}/si_D_periodic_size_nonperiodic.pdf', hide_metadata=True)
 
 
 # ########################## timescaleint longtime fit ##################

@@ -10,13 +10,17 @@ import matplotlib.cm
 import box_counting.msd_single
 import visualisation.Ds_overlapped
 
-SHOW_THEORY = True
+SHOW_THEORY = False
 SHOW_TIMESCALEINTEGRAL_FIT_SHORT = False
-SHOW_TIMESCALEINTEGRAL_FIT_LONG = True
+SHOW_TIMESCALEINTEGRAL_FIT_LONG = False
 SHOW_THRESH_LINE = True
-SHOW_NOFIT_CUTOFF = True
+SHOW_NOFIT_CUTOFF = False
 DONT_PLOT_ALL_POINTS_TO_REDUCE_FILESIZE = True
 SHOW_LEGEND = True
+# BOX_INDICIES_TO_PLOT = [5, 10, 15, 20]
+BOX_INDICIES_TO_PLOT = [1, 4, 7, 10, 13, 16, 19, 22, 25, 28]
+FIGSIZE = (5, 5)
+# FIGSIZE = (3, 2.8)
 
 LATE_CN_ALPHA = 1.0
 LABELS_ON_PLOT = False
@@ -397,7 +401,7 @@ def get_M1_M2(file, L, t, T_integrand, plateau_source):
         M2_index = min(int(1800 * np.sqrt(L)), t.shape[0]-1)
         M1_index = M2_index // 2 # t is linear so we can just halve the index to halve the time
         
-    elif file == 'eleanorsmall016long':
+    elif file == 'eleanorsmall016long' or file == 'eleanorsmall036long' or file == 'eleanorsmall024long':
         c = 8e-6
         m = 1
         thresh_line = c * t**m
@@ -406,7 +410,17 @@ def get_M1_M2(file, L, t, T_integrand, plateau_source):
         assert M2_index != 0
         M1_t = t[M2_index] / 2
         M1_index = np.argmax(t > M1_t)
-    elif file == 'eleanorsmall016short':
+    elif file == 'eleanorsmall016short' or file == 'eleanorsmall036short' or file == 'eleanorsmall024short':
+        c = 1e-4
+        m = 1
+        thresh_line = c * t**m
+        M2_index = np.argmax(T_integrand < thresh_line)
+        M2_index = max(M2_index, MIN_M2_INDEX)
+        assert M2_index != 0
+        M1_t = t[M2_index] / 2
+        # print('t', t, 'M1_t', M1_t)
+        M1_index = np.argmax(t > M1_t)
+    elif file == 'eleanorsmall004':
         c = 1e-4
         m = 1
         thresh_line = c * t**m
@@ -424,14 +438,18 @@ def get_M1_M2(file, L, t, T_integrand, plateau_source):
 
     return M1_index, M2_index, thresh_line
 
+PLOT_C_N_SQUARED = r'$C_N^2(t)$ this needs updating'
+PLOT_C_N_NORM    = r'$C_N(t) \: / \: \mathrm{Var}(N)$'
+PLOT_C_N         = r'$C_N(t)$'
+
 def go(file, plateau_source, ax=None, legend_fontsize=8, title=None, save_data=False,
        plot_color=None, export_destination=None, sep_in_label=False,
        show_nofit_cutoff=False, show_theory=False, labels_on_plot=True, max_num_boxes=10,
        show_short_fits=True, show_long_fits=True, late_C_N_alpha=LATE_CN_ALPHA, labels_on_plot_font_color=None,
-       show_legend=False, plot_C_N_squared=True, box_size_indices=None,
+       show_legend=False, box_size_indices=None,
        show_slope=False, show_T_of_L=False, rescale_x=None, colormap=None,
        disable_ylabel=False, plateau_adjust=1.0, plateau_source_suffix='', plateau_offset=0.0,
-       show_thresh_line=False, hide_data_after_nofit_cutoff=True):
+       show_thresh_line=False, hide_data_after_nofit_cutoff=True, plot_quantity=PLOT_C_N):
 
     # ax.set_title(f'{file}: plateau: {plateau_source}')
 
@@ -483,7 +501,7 @@ def go(file, plateau_source, ax=None, legend_fontsize=8, title=None, save_data=F
     D_of_Ls_nofit_noshortfit     = np.full((num_boxes), np.nan)
     D_of_L_uncs_nofit_noshortfit = np.full((2, num_boxes), np.nan)
     
-    D0, _, _ = visualisation.Ds_overlapped.get_D0(file)
+    # D0, _, _ = visualisation.Ds_overlapped.get_D0(file)
 
     for box_size_index in tqdm.trange(num_boxes, desc='box sizes'):
         L = box_sizes[box_size_index]
@@ -494,97 +512,105 @@ def go(file, plateau_source, ax=None, legend_fontsize=8, title=None, save_data=F
             L_label = f'L={L:.2g}'
         print(f'{L_label} N_var={N_var[box_size_index]:.4f}, N_var/L^2={N_var[box_size_index]/L**2:.4f}')
 
+        ###### new bit for defence
+        C_N_defence = N_var[box_size_index] - 0.5 * N2_mean[box_size_index, :]
+        # D0_defence_skip = L**2 * N2_mean[box_size_index, 1]**2 * np.pi / (64 * time_step * N_mean[box_size_index]**2)
+        # D0_defence = L**2 * (N_var[box_size_index] - C_N_defence[1])**2 * np.pi / (16 * time_step * N_mean[box_size_index]**2)
+        # print('  D0_defence', D0_defence, 'D0', D0, 'skip', D0_defence_skip, 'ratio', D0_defence/D0_defence_skip)
+
         # fits etc
-        cutoff_index = np.argmax(box_sizes > 30)
-        plateau, plateau_std = box_counting.msd_single.get_plateau(
-            plateau_source,
-            file=file,
-            data=data,
-            box_size_index=box_size_index,
-            # nmsd=N2_mean[box_size_index, :],
-            # L=L,
-            phi=phi,
-            sigma=sigma,
-            t=t,
-            # var=N_var[box_size_index],
-            # var_std=N_var_std[box_size_index],
-            # var_std=N_var[box_size_index] - N_var_sem_lb[box_size_index],
-            # var_std=N_var_sem[box_size_index],
-            # varmod=N_var_mod[box_size_index],
-            D0=D0,
-            # N_mean=N_mean[box_size_index],
-            # density=data.get('density', np.nan),
-            # var_time=data.get('var_time'),
-            cutoff_L=box_sizes[cutoff_index],
-            cutoff_plat=2*N_var[cutoff_index],
-            # var_losecorr=N_var_losecorr[box_size_index]
-        )
-        assert np.isfinite(plateau)
-        assert np.isfinite(plateau_std)
+        if do_fits := True:
+            cutoff_index = np.argmax(box_sizes > 30)
+            plateau, plateau_std = box_counting.msd_single.get_plateau(
+                plateau_source,
+                file=file,
+                data=data,
+                box_size_index=box_size_index,
+                # nmsd=N2_mean[box_size_index, :],
+                # L=L,
+                phi=phi,
+                sigma=sigma,
+                t=t,
+                # var=N_var[box_size_index],
+                # var_std=N_var_std[box_size_index],
+                # var_std=N_var[box_size_index] - N_var_sem_lb[box_size_index],
+                # var_std=N_var_sem[box_size_index],
+                # varmod=N_var_mod[box_size_index],
+                # D0=D0,
+                D0 = None,
+                # N_mean=N_mean[box_size_index],
+                # density=data.get('density', np.nan),
+                # var_time=data.get('var_time'),
+                cutoff_L=box_sizes[cutoff_index],
+                cutoff_plat=2*N_var[cutoff_index],
+                # var_losecorr=N_var_losecorr[box_size_index]
+            )
+            assert np.isfinite(plateau)
+            assert np.isfinite(plateau_std)
 
-        # print(plateau.shape, plateau)
-        plateau *= plateau_adjust
-        plateau_std *= plateau_adjust
-        # print(plateau.shape, plateau)
-        assert np.isscalar(plateau_offset)
-        plateau += plateau_offset
-        # print(plateau.shape, plateau)
+            # print(plateau.shape, plateau)
+            plateau *= plateau_adjust
+            plateau_std *= plateau_adjust
+            # print(plateau.shape, plateau)
+            assert np.isscalar(plateau_offset)
+            plateau += plateau_offset
+            # print(plateau.shape, plateau)
 
-        # T_integrand     = T_integrand_func(N2_mean[box_size_index, :], plateau)
-        # T_integrand_min = T_integrand_func(N2_mean[box_size_index, :] + N2_std[box_size_index, :], plateau, plateau_std)
-        # T_integrand_max = T_integrand_func(N2_mean[box_size_index, :] - N2_std[box_size_index, :], plateau, plateau_std)
-        T_integrand, T_integrand_unc = T_integrand_func(N2_mean[box_size_index, :], N2_std[box_size_index, :], plateau, plateau_std)
-        T_integrand_max = T_integrand + T_integrand_unc
-        T_integrand_min = T_integrand - T_integrand_unc
-        # it's possible some of T_integrand_min are negative now so we prevent that
-        T_integrand_min[T_integrand_min < 0] = 0
+            # T_integrand     = T_integrand_func(N2_mean[box_size_index, :], plateau)
+            # T_integrand_min = T_integrand_func(N2_mean[box_size_index, :] + N2_std[box_size_index, :], plateau, plateau_std)
+            # T_integrand_max = T_integrand_func(N2_mean[box_size_index, :] - N2_std[box_size_index, :], plateau, plateau_std)
+            T_integrand, T_integrand_unc = T_integrand_func(N2_mean[box_size_index, :], N2_std[box_size_index, :], plateau, plateau_std)
+            T_integrand_max = T_integrand + T_integrand_unc
+            T_integrand_min = T_integrand - T_integrand_unc
+            # it's possible some of T_integrand_min are negative now so we prevent that
+            T_integrand_min[T_integrand_min < 0] = 0
 
-        # these are for the simple fit to C_N
-        C_N_over_plateau = 1 - N2_mean[box_size_index, :] / (plateau) # countoscope paper eq. 1
-        C_N_over_plateau_unc_sq = (N2_std[box_size_index, :] / (plateau))**2 + (N2_mean[box_size_index, :] * plateau_std / (2*plateau))**2
-        C_N_over_plateau_unc = np.sqrt(C_N_over_plateau_unc_sq)
+            # these are for the simple fit to C_N
+            C_N_over_plateau = 1 - N2_mean[box_size_index, :] / (plateau) # countoscope paper eq. 1
+            C_N_over_plateau_unc_sq = (N2_std[box_size_index, :] / (plateau))**2 + (N2_mean[box_size_index, :] * plateau_std / (2*plateau))**2
+            C_N_over_plateau_unc = np.sqrt(C_N_over_plateau_unc_sq)
 
-        M1_index, M2_index, thresh_line = get_M1_M2(file, L, t, T_integrand, plateau_source)
-        
-        if thresh_line is not None and show_thresh_line and ax:
-            ax.plot(t, thresh_line)
-        else:
-            if thresh_line is None:
-                pass
-                # assert False, f'you probably need to enter M1 and M2 for {file}'
+            M1_index, M2_index, thresh_line = get_M1_M2(file, L, t, T_integrand, plateau_source)
+            
+            if thresh_line is not None and show_thresh_line and ax:
+                ax.plot(t, thresh_line)
+            else:
+                if thresh_line is None:
+                    pass
+                    # assert False, f'you probably need to enter M1 and M2 for {file}'
 
-        # full method
-        (early_plot_x, early_plot_y), plot_late_integral_fit, D_of_L, D_of_L_min, D_of_L_max = timescaleintegral_full(t, L, T_integrand, T_integrand_min, T_integrand_max, M2_index, M1_index)
-        
-        print(f'  final uncs {D_of_L_min/D_of_L:.3f} {D_of_L_max/D_of_L:.3f}')
-        D_of_Ls[box_size_index] = D_of_L
-        D_of_L_uncs[:, box_size_index] = [D_of_L - D_of_L_min, D_of_L_max - D_of_L]
+            # full method
+            (early_plot_x, early_plot_y), plot_late_integral_fit, D_of_L, D_of_L_min, D_of_L_max = timescaleintegral_full(t, L, T_integrand, T_integrand_min, T_integrand_max, M2_index, M1_index)
+            
+            print(f'  final uncs {D_of_L_min/D_of_L:.3f} {D_of_L_max/D_of_L:.3f}')
+            D_of_Ls[box_size_index] = D_of_L
+            D_of_L_uncs[:, box_size_index] = [D_of_L - D_of_L_min, D_of_L_max - D_of_L]
 
-        # fixed exponent
-        (late_plot_x, late_plot_y), plot_late_integral_fit, D_of_L_fixexponent, D_of_L_min_fixexponent, D_of_L_max_fixexponent = timescaleintegral_fixexponent(t, L, T_integrand, T_integrand_min, T_integrand_max, M2_index, M1_index)
-        D_of_Ls_fixexponent[box_size_index] = D_of_L_fixexponent
-        D_of_L_uncs_fixexponent[:, box_size_index] = [D_of_L_fixexponent - D_of_L_min_fixexponent, D_of_L_max_fixexponent - D_of_L_fixexponent]
-        
-        # nofit method
-        # data_integral_full, data_integral_full_min, data_integral_full_max = do_data_integral(t, T_integrand, T_integrand_min, T_integrand_max, -1)
-        
-        # D_of_L_nofit, D_of_L_min_nofit, D_of_L_max_nofit = get_D_from_integral_contributions(L, early_integral, early_integral_min, early_integral_max, data_integral_full, data_integral_full_min, data_integral_full_max, 0, 0, 0)
-        # D_of_Ls_nofit[box_size_index] = D_of_L_nofit
-        # D_of_L_uncs_nofit[:, box_size_index] = [D_of_L_nofit - D_of_L_min_nofit, D_of_L_max_nofit - D_of_L_nofit]
-        
-        # D_of_L_nofit, D_of_L_min_nofit, D_of_L_max_nofit = get_D_from_integral_contributions(L, 0, 0, 0, data_integral_full, data_integral_full_min, data_integral_full_max, 0, 0, 0)
-        # D_of_Ls_nofit[box_size_index] = D_of_L_nofit
-        # D_of_L_uncs_nofit[:, box_size_index] = [D_of_L_nofit - D_of_L_min_nofit, D_of_L_max_nofit - D_of_L_nofit]
-        
-        # nofit2 method
-        D_of_L_nofit2, D_of_L_min_nofit2, D_of_L_max_nofit2 = timescaleintegral_nofit(t, L, T_integrand, T_integrand_min, T_integrand_max)
-        D_of_Ls_nofit2[box_size_index] = D_of_L_nofit2
-        D_of_L_uncs_nofit2[:, box_size_index] = [D_of_L_nofit2 - D_of_L_min_nofit2, D_of_L_max_nofit2 - D_of_L_nofit2]
-        
-        # simple fit
-        D_simplefit, D_simplefit_unc, simplefit_func = C_N_simplefit(t, C_N_over_plateau, C_N_over_plateau_unc, L)
-        D_of_Ls_simplefit[box_size_index] = D_simplefit
-        D_of_L_uncs_simplefit[:, box_size_index] = D_simplefit_unc
+            # fixed exponent
+            (late_plot_x, late_plot_y), plot_late_integral_fit, D_of_L_fixexponent, D_of_L_min_fixexponent, D_of_L_max_fixexponent = timescaleintegral_fixexponent(t, L, T_integrand, T_integrand_min, T_integrand_max, M2_index, M1_index)
+            D_of_Ls_fixexponent[box_size_index] = D_of_L_fixexponent
+            D_of_L_uncs_fixexponent[:, box_size_index] = [D_of_L_fixexponent - D_of_L_min_fixexponent, D_of_L_max_fixexponent - D_of_L_fixexponent]
+            
+            # nofit method
+            # data_integral_full, data_integral_full_min, data_integral_full_max = do_data_integral(t, T_integrand, T_integrand_min, T_integrand_max, -1)
+            
+            # D_of_L_nofit, D_of_L_min_nofit, D_of_L_max_nofit = get_D_from_integral_contributions(L, early_integral, early_integral_min, early_integral_max, data_integral_full, data_integral_full_min, data_integral_full_max, 0, 0, 0)
+            # D_of_Ls_nofit[box_size_index] = D_of_L_nofit
+            # D_of_L_uncs_nofit[:, box_size_index] = [D_of_L_nofit - D_of_L_min_nofit, D_of_L_max_nofit - D_of_L_nofit]
+            
+            # D_of_L_nofit, D_of_L_min_nofit, D_of_L_max_nofit = get_D_from_integral_contributions(L, 0, 0, 0, data_integral_full, data_integral_full_min, data_integral_full_max, 0, 0, 0)
+            # D_of_Ls_nofit[box_size_index] = D_of_L_nofit
+            # D_of_L_uncs_nofit[:, box_size_index] = [D_of_L_nofit - D_of_L_min_nofit, D_of_L_max_nofit - D_of_L_nofit]
+            
+            # nofit2 method
+            D_of_L_nofit2, D_of_L_min_nofit2, D_of_L_max_nofit2 = timescaleintegral_nofit(t, L, T_integrand, T_integrand_min, T_integrand_max)
+            D_of_Ls_nofit2[box_size_index] = D_of_L_nofit2
+            D_of_L_uncs_nofit2[:, box_size_index] = [D_of_L_nofit2 - D_of_L_min_nofit2, D_of_L_max_nofit2 - D_of_L_nofit2]
+            
+            # simple fit
+            D_simplefit, D_simplefit_unc, simplefit_func = C_N_simplefit(t, C_N_over_plateau, C_N_over_plateau_unc, L)
+            D_of_Ls_simplefit[box_size_index] = D_simplefit
+            D_of_L_uncs_simplefit[:, box_size_index] = D_simplefit_unc
 
         if box_size_indices:
             # the user chooses which boxes to display
@@ -628,7 +654,7 @@ def go(file, plateau_source, ax=None, legend_fontsize=8, title=None, save_data=F
             if labels_on_plot: label = None
 
             # plot actual data
-            if DONT_PLOT_ALL_POINTS_TO_REDUCE_FILESIZE and T_integrand.size > 100:
+            if DONT_PLOT_ALL_POINTS_TO_REDUCE_FILESIZE and N2_mean.shape[1] > 100:
                 points_to_plot = common.exponential_indices(t, num=1000)
             else:
                 points_to_plot = np.index_exp[1:] # this is basically a functional way of writing points_to_plot = [1:]
@@ -641,15 +667,17 @@ def go(file, plateau_source, ax=None, legend_fontsize=8, title=None, save_data=F
                 if above_nofit_cutoff: # it will return zero if none are above
                     points_to_plot = points_to_plot[points_to_plot <= points_to_plot[above_nofit_cutoff]]
             
+            M2_index = int(1e9)
             plot_solid = points_to_plot[points_to_plot <= M2_index]
             plot_alpha = points_to_plot[points_to_plot >  M2_index]
-
-            if plot_C_N_squared:
+            
+            if plot_quantity == PLOT_C_N_SQUARED:
                 ax.plot(t[plot_solid]/rescale_x_value, T_integrand[plot_solid], color=color, zorder=5, linestyle='none', marker='o', markersize=2, label=label)
                 ax.plot(t[plot_alpha]/rescale_x_value, T_integrand[plot_alpha],  color=color, zorder=4, linestyle='none', marker='o', markersize=2, alpha=late_C_N_alpha)
-            else:
-                # assert False
+            elif plot_quantity == PLOT_C_N_NORM:
                 ax.plot(t[points_to_plot]/rescale_x_value, C_N_over_plateau[points_to_plot], color=color, zorder=5, linestyle='none', marker='o', markersize=2, label=label)
+            elif plot_quantity == PLOT_C_N:
+                ax.plot(t[points_to_plot]/rescale_x_value, C_N_defence[points_to_plot], color=color, zorder=5, linestyle='none', marker='o', markersize=2, label=label)
                 
             # integrand_rescaled_ax.plot(t[1:]/L**2, T_integrand[1:])
             
@@ -661,21 +689,24 @@ def go(file, plateau_source, ax=None, legend_fontsize=8, title=None, save_data=F
             # else:
             #     assert False
             
-            # full sDFT (provided D0)
-            t_theory = np.logspace(np.log10(t[1]), np.log10(t[-1]))
-            full_theory_N2 = lambda t, D0 : countoscope_theory.nmsd.inter_2d(t, D0, N_mean[box_size_index], L, lambda k: countoscope_theory.structure_factor.hard_spheres_2d(k, phi, sigma))
-            #                                                                some of these bits actually do nothing cause we take the ratio later
-            full_theory_integrand = lambda t, D0 : (1 - 0.5 * full_theory_N2(t, D0) / (full_theory_N2(np.inf, D0)/2) )**2
-            #                                                         ^^^^^^^^^^^^^^^^^^^^^^^^ should be N_var
-            integrand_fit = full_theory_integrand(t_theory, D0)
 
             if show_theory:
+                # full sDFT (provided D0)
+                t_theory = np.logspace(np.log10(t[1]), np.log10(t[-1]))
+                full_theory_N2 = lambda t, D0 : countoscope_theory.nmsd.inter_2d(t, D0, N_mean[box_size_index], L, lambda k: countoscope_theory.structure_factor.hard_spheres_2d(k, phi, sigma))
+                #                                                                some of these bits actually do nothing cause we take the ratio later
+                full_theory_integrand = lambda t, D0 : (1 - 0.5 * full_theory_N2(t, D0) / (full_theory_N2(np.inf, D0)/2) )**2
+                #                                                         ^^^^^^^^^^^^^^^^^^^^^^^^ should be N_var
+                integrand_fit = full_theory_integrand(t_theory, D0)
                 ax.plot(t_theory/rescale_x_value, integrand_fit, color='black', linewidth=1, label='sDFT inter. (no fit)' if box_size_index==0 else None)
 
             # this plots a straight line where we'll put the labels
             tt = t/rescale_x_value
             c = 3e-3
             m = 0.5
+            # for defence (below)
+            c = 0.2
+            m = 0.1
             label_line = c*tt**m
             # ax.plot(tt, label_line)
 
@@ -687,7 +718,14 @@ def go(file, plateau_source, ax=None, legend_fontsize=8, title=None, save_data=F
                 # t_index_for_text = np.argmax(inte)
                 # t_index_for_text = int(box_size_index**2.8 + 10)
 
-                datavalues = T_integrand if plot_C_N_squared else C_N_over_plateau
+                if plot_quantity == PLOT_C_N:
+                    datavalues = C_N_defence
+                elif plot_quantity == PLOT_C_N_NORM:
+                    datavalues = C_N_over_plateau
+                elif plot_quantity == PLOT_C_N_SQUARED:
+                    datavalues = T_integrand
+                else:
+                    raise Exception()
 
                 t_index_for_text = np.argmax(datavalues < label_line)
 
@@ -730,12 +768,13 @@ def go(file, plateau_source, ax=None, legend_fontsize=8, title=None, save_data=F
         else:
             ax.set_xlabel('$t$ (s)')
 
-        if plot_C_N_squared:
-            if not disable_ylabel: ax.set_ylabel(r'$C_N(t)^2$')
+        if not disable_ylabel:
+            ax.set_ylabel(plot_quantity)
+
+        if plot_quantity == PLOT_C_N_SQUARED:
             ax.set_ylim(1e-5, 1.2e0)
-        else:
-            if not disable_ylabel: ax.set_ylabel(r'$C_N(t)$')
-            ax.set_ylim(5e-4, 1.2e0)
+        elif plot_quantity == PLOT_C_N:
+            ax.set_ylabel(PLOT_C_N, rotation=0)
         
         if show_nofit_cutoff:
             ax.hlines(NOFIT_CROP_THRESHOLD, *ax.get_xlim(), label='nofit crop threshold', color='gray')
@@ -834,22 +873,27 @@ def timescaleintegral_fixexponent(t, L, T_integrand, T_integrand_min, T_integran
 
 if __name__ == '__main__':  
     for file in common.files_from_argv('box_counting/data', 'counted_'):
-        integ_fig, ax = plt.subplots(1, 1, figsize=(6, 5))
+        integ_fig, ax = plt.subplots(1, 1, figsize=FIGSIZE)
 
         plateau_source = PLATEAU_SOURCE
         # plateau_source = 'sDFT'
         go(file, ax=ax, plateau_source=plateau_source, show_theory=SHOW_THEORY,
            labels_on_plot=LABELS_ON_PLOT, max_num_boxes=MAX_NUM_BOXES, show_short_fits=SHOW_TIMESCALEINTEGRAL_FIT_SHORT, show_long_fits=SHOW_TIMESCALEINTEGRAL_FIT_LONG,
            save_data=True, show_legend=SHOW_LEGEND, rescale_x=RESCALE_X, show_thresh_line=SHOW_THRESH_LINE,
-           show_nofit_cutoff=SHOW_NOFIT_CUTOFF)#, plateau_adjust=1.05)
+           show_nofit_cutoff=SHOW_NOFIT_CUTOFF,
+           box_size_indices=BOX_INDICIES_TO_PLOT,
+        )#, plateau_adjust=1.05)
         
         # ax.set_xlim(5e-1, 1e5)
 
-        if RESCALE_X == RESCALE_X_L2:
-            ax.set_xlim(0.5e-1, 1e3)
-            ax.set_ylim(1e-3, 1)
+        # if RESCALE_X == RESCALE_X_L2:
+        #     ax.set_xlim(0.5e-1, 1e3)
+        #     ax.set_ylim(1e-3, 1)
 
-        ax.set_xlim(0.5, 1e6)
-        ax.set_title(f'{file}, plateau: {plateau_source}')
+        # ax.set_xlim(0.5, 2e3)
+        # ax.set_ylim(1e-3, 1.5)
+        # # ax.set_title(f'{file}, plateau: {plateau_source}')
+        # ax.get_legend().remove()
         
+        # common.save_fig(integ_fig, f'box_counting/figures_png/integrand_{file}.pdf', hide_metadata=True)
         common.save_fig(integ_fig, f'box_counting/figures_png/integrand_{file}.png', dpi=300)

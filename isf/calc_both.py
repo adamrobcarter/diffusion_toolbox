@@ -102,7 +102,7 @@ def calc_for_f_type(
     if not quiet: print(f'going with min k = ({min_K[0]:.4f}, {min_K[1]:.4f}), max k = {max_K:.4f}')
     if not quiet: print('going with d_frames =', d_frames)
 
-    Fs, F_unc, ks, F_unbinned, F_unc_unbinned, k_unbinned, k_x, k_y, d_frames = scattering_functions.intermediate_scattering(
+    Fs, F_unc, ks, F_unbinned, F_unc_unbinned, k_unbinned, k_arrays, d_frames = scattering_functions.intermediate_scattering(
         F_type, num_k_bins, max_time_origins, d_frames, 
         particles_at_frame, times, max_K, min_K, cores=cores,
         use_doublesided_k=use_doublesided_k, window=window,
@@ -116,7 +116,10 @@ def calc_for_f_type(
 
     assert Fs.shape[0] == d_frames.size
 
-    to_save = dict(F=Fs, F_unc=F_unc, k=ks, k_x=k_x, k_y=k_y,
+    to_save = dict(F=Fs, F_unc=F_unc, k=ks,
+        #k_arrays=k_arrays, # do we ever use this? i skipped for now because
+        # it's actually a list of arrays of different sizes so doesn't fit into a numpy array for saving nicely
+        # formerly we saved k_x and k_y separately
         F_unbinned=F_unbinned, k_unbinned=k_unbinned, F_unc_unbinned=F_unc_unbinned,
         t=d_frames*data['time_step'], min_K=min_K,
         num_k_bins=num_k_bins, max_time_origins=max_time_origins, computation_time=t1-t0, log=log,

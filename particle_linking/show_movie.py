@@ -14,5 +14,6 @@ for file in sys.argv[1:]:
         # crop = 100,
         # every_nth_frame=10
         tracks = False,
-        highlights = False
+        highlights = False,
+        outline = False,
     )

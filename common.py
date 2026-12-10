@@ -267,7 +267,7 @@ def add_watermark(fig, only_plot):
         fig.tight_layout()
         fig.text(0.005, 0.008, label, fontsize=7)
 
-def save_fig(fig, path, dpi=100, only_plot=False, hide_metadata=False):
+def save_fig(fig, path, dpi=100, only_plot=False, hide_metadata=False, touch_sizing=True):
     # only_plot gets rid of the axes labels and border leaving you with just the chart area (for pictures)
 
     if '--noplot' in sys.argv:
@@ -279,15 +279,14 @@ def save_fig(fig, path, dpi=100, only_plot=False, hide_metadata=False):
     fig.tight_layout()
     args = {}
 
-    if hide_metadata:
-        args['bbox_inches'] = 'tight'
-    else:
+    if not hide_metadata:
         add_watermark(fig, only_plot)
 
     if only_plot:
         for ax in fig.axes:
             ax.set_axis_off() # hide axes, ticks, etc
-    args['bbox_inches'] = 'tight' # i moved this outside of the if
+    if touch_sizing:
+        args['bbox_inches'] = 'tight' # i moved this outside of the if
     args['pad_inches'] = 0
 
     path2 = path.replace('*', '')
@@ -296,7 +295,8 @@ def save_fig(fig, path, dpi=100, only_plot=False, hide_metadata=False):
     print(f'saving {path2}    {len(fig.axes)} axes')
     fig.savefig(path, dpi=dpi, **args)
 
-def add_scale_bar(ax, pixel_size, color='black'):
+def add_scale_bar(ax, pixel_size=None, color='black'):
+    assert pixel_size is None, 'no longer provide pixel size here please'
     image_width = ax.get_xlim()[1] - ax.get_xlim()[0]
     # warnings.warn('this is broken!!! at one point we moved from the xlim being px to um')
     # currently working on psiche089_small
@@ -319,6 +319,8 @@ def add_scale_bar(ax, pixel_size, color='black'):
     # print('scale bar length ax', scale_bar_length_ax)
 
     asb = AnchoredSizeBar(ax.transData, scale_bar_length_ax,
+                        #   rf"$\SI{{{scale_bar_length}}}{{\micro\meter}}$",
+                        #   rf"${scale_bar_length}\mathrm{{\upmu m}}$",
                           rf"${scale_bar_length}\mathrm{{\mu m}}$",
                           loc='lower left', pad=0.1, borderpad=0.5, sep=5,
                           frameon=False, color=color)
@@ -729,12 +731,12 @@ def find_drift_internal(particles, num_dimensions, ID_COLUMN, TIME_COLUMN):
 
     return drift_avg, drift_std
 
-def remove_drift(particles):
+def remove_drift(data):
     print('starting drift removal')
-    drift_x, drift_y = find_drift(particles)
+    drift_x, drift_y = find_drift(data)
     print('drift', (drift_x, drift_y))
 
-    particles_driftremoved = add_drift(particles, -drift_x, -drift_y)
+    particles_driftremoved = add_drift(data['particles'], -drift_x, -drift_y)
 
     residual_drift = find_drift(particles_driftremoved)
     print('residual drift', residual_drift)
@@ -914,7 +916,10 @@ def add_drift_intensity(stack, drift):
 
 def term_hist(data, bins=20, quantile=0.995):
     assert not np.any(np.isnan(data)), 'term_hist: nan found in data'
-    bin_locs = np.linspace(np.quantile(data, 1-quantile), np.quantile(data, quantile), num=bins)
+    if type(bins) is int:
+        bin_locs = np.linspace(np.quantile(data, 1-quantile), np.quantile(data, quantile), num=bins)
+    else:
+        bin_locs = bins
     counts, bin_edges = np.histogram(data, bins=bin_locs)
     term_bar(counts, bin_edges)
 
@@ -1152,7 +1157,10 @@ def set_legend_handle_size(legend):
     for handle in legend.legend_handles:
         handle.set_markersize(6.0)
 
-def curve_fit(func, x, y, p0=None, sigma=None, absolute_sigma=None):
+def curve_fit(func, x, y, p0=None, sigma=None, absolute_sigma=None, **kwargs):
+    """
+    :return: popt, perr
+    """
     popt, pcov, infodict, mesg, ier = scipy.optimize.curve_fit(
         func,
         x,
@@ -1162,6 +1170,7 @@ def curve_fit(func, x, y, p0=None, sigma=None, absolute_sigma=None):
         absolute_sigma=absolute_sigma,
         check_finite=True,
         full_output=True,
+        **kwargs
     )
     print('fit', mesg)
     return popt, np.diag(np.sqrt(pcov))
@@ -1224,11 +1233,13 @@ def add_exponential_index_indicator(ax, exponent, anchor, xlabel, x_limits=None,
     ax.set_xlim(*xlim)
     ax.set_ylim(*ylim)
 
-def stokes_einstein_D(particle_diameter):
+def stokes_einstein_D(particle_diameter, T=300, eta=1.75e-3):
     k_B = scipy.constants.k
-    T = 300 # K, current value in libmobility_diffusion
+    #T = 300 # K, current value in libmobility_diffusion
+    # T = 273.15 + 21
     # warnings.warn('T=250K is bad! you should get it from the sim!')
-    eta = 1.75e-3 # Pa.s, current value in libmobility_diffusion
+    #eta = 1.75e-3 # Pa.s, current value in libmobility_diffusion
+    # eta = 1.8e-3
     # isn't Eleanor's viscosity not this?
     r = particle_diameter * 1e-6 / 2 # assumed um
     D =  k_B * T / (6 * np.pi * eta * r) # m^2 / s

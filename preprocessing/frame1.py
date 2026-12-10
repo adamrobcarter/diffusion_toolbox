@@ -21,7 +21,7 @@ SCALE_BAR = False
 
 # THIS SHOULD USE STACK_MOVIE.PY!!
 
-def go(file, ax):
+def go(file, ax, frame=0, annotation_color='black'):
     data = common.load(f'preprocessing/data/stack_{file}.npz')
     # data = common.load('data/alice_stack_0.02.npz')
     # data = common.load('data/stack_alice_0.66.npz')
@@ -30,7 +30,7 @@ def go(file, ax):
     window_size_x = stack.shape[1] * pixel_size
     window_size_y = stack.shape[2] * pixel_size
 
-    frame = stack[0, :, :]
+    frame = stack[frame, :, :]
 
     
     vmin = np.quantile(frame, 0.01)
@@ -41,7 +41,8 @@ def go(file, ax):
         ax, frame, pixel_size, window_size_x, window_size_y,
         # channel=None,
         vmin=vmin, vmax=vmax,
-        # hide_scale_bar=False, annotation_color='black'
+        # hide_scale_bar=False,
+        annotation_color=annotation_color
     )
     
     return stack

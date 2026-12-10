@@ -35,7 +35,7 @@ def go(file, ax,
     # k = k[0, :, :]
     # S_unc = F_unc[0, :, :]
     S     = F    [0, :]
-    print('S', S)
+    # print('S', S)
     # k     = k    [0, :] # no longer needed since k is 1D
     S_unc = F_unc[0, :]
 
@@ -50,7 +50,7 @@ def go(file, ax,
     if file == 'eleanorlong001':
         min_S = 6
 
-    print('shapes', S.shape, k.shape, S_unc.shape)
+    # print('shapes', S.shape, k.shape, S_unc.shape)
 
     if SPLIT_AND_COLOR:
         pass
@@ -59,7 +59,8 @@ def go(file, ax,
         # ax.errorbar(x[min:end_index],   S[min:end_index],   yerr=F_unc[0, min:end_index],   linestyle='none', marker='o', color=data_color, markersize=markersize)
     else:
         ax.errorbar(k[min_S:]/rescale_x, S[min_S:], yerr=S_unc[min_S:], marker='o', color=data_color, markersize=markersize, linestyle=linestyle,
-                    label=f'$\phi={data["pack_frac"]:.2f}$' if 'pack_frac' in data else file)
+                    # label=fr'$\phi={data["pack_frac"]:.2f}$' if 'pack_frac' in data else file)
+                    label='data')
         ax.errorbar(k[min_S:]/rescale_x, S[min_S:], yerr=S_unc[min_S:], marker='o', color=data_color, markersize=markersize, linestyle=linestyle,)
         ax.errorbar(k[:min_S]/rescale_x, S[:min_S], yerr=S_unc[:min_S], marker='o', color=data_color, markersize=markersize, linestyle=linestyle, alpha=EARLY_ALPHA)
         ax.errorbar(k[:min_S]/rescale_x, S[:min_S], yerr=S_unc[:min_S], marker='o', color=data_color, markersize=markersize, linestyle=linestyle, alpha=EARLY_ALPHA)
@@ -89,10 +90,11 @@ def go(file, ax,
         # label=f'fit: $\phi={common.format_val_and_unc(popt[0], np.sqrt(pcov[0, 0]), sigfigs=3)}$, $\sigma={common.format_val_and_unc(popt[1], np.sqrt(pcov[1, 1]), sigfigs=3)}$'
         assert np.isfinite(fit_func(x_th, sigma)).all()
         label = fr'fit $\sigma={common.format_val_and_unc(sigma, sigma_unc, sigfigs=3)}$'
+        label += '\n' + fr'$\phi={common.format_val_and_unc(phi_fit, phi_fit_unc, sigfigs=3)}$'
         ax.plot(x_th/rescale_x, fit_func(x_th, sigma), color=common.FIT_COLOR, zorder=10, label=label)
         print(f'fit gave sigma={common.format_val_and_unc(sigma, sigma_unc, sigfigs=4, latex=False)}, phi({sigma:.3g})={common.format_val_and_unc(phi_fit, phi_fit_unc, sigfigs=4, latex=False)}')
-        phi_force = np.pi/4 * density * 2.972**2
-        print(f'phi(sigma=2.972) = {phi_force:.4f}')
+        phi_force = np.pi/4 * density * 2.005**2
+        print(f'phi(sigma=2.005) = {phi_force:.4f}')
 
     if show_theory:
         pack_frac_given = None
@@ -102,8 +104,18 @@ def go(file, ax,
             pack_frac_given = data['pack_frac']
         if pack_frac_given and (particle_diameter := data['particle_diameter']):
             k_theory = np.logspace(np.log10(k.min()), np.log10(k.max()), num=200)
+            particle_diameter = 1.9
+            pack_frac_given = 0.24
             ax.plot(k_theory/rescale_x, countoscope_theory.structure_factor.hard_spheres_2d(k_theory, pack_frac_given, particle_diameter),
-                    color=theory_color, label=fr'theory $\sigma={particle_diameter}$')
+                    color=theory_color, label=fr'$\sigma={particle_diameter}$, $\phi={pack_frac_given:.2f}$', zorder=10)
+            # ax.plot(x, countoscope_theory.structure_factor.hard_spheres_2d(x, pack_frac_given, 3.09))
+    # ax.plot(x_th, countoscope_theory.structure_factor.hard_spheres_2d(x_th, 0.34, 3.03), color='grey', label='$\sigma=3.03$', zorder=10)
+    # if show_theory:
+    #     pack_frac_given = 2.12
+    #     if pack_frac_given and (particle_diameter := data['particle_diameter']):
+    #         k_theory = np.logspace(np.log10(k.min()), np.log10(k.max()), num=200)
+    #         ax.plot(k_theory/rescale_x, countoscope_theory.structure_factor.hard_spheres_2d(k_theory, pack_frac_given, particle_diameter),
+    #                 color=theory_color, label=fr'theory $\sigma={particle_diameter}$', zorder=10)
             # ax.plot(x, countoscope_theory.structure_factor.hard_spheres_2d(x, pack_frac_given, 3.09))
     # ax.plot(x_th, countoscope_theory.structure_factor.hard_spheres_2d(x_th, 0.34, 3.03), color='grey', label='$\sigma=3.03$', zorder=10)
 

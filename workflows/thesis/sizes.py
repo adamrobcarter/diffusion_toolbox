@@ -1,8 +1,17 @@
+import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 import workflows.thesis.common
 
-fig, ax = plt.subplots(figsize=(workflows.thesis.common.textwidth, 4))
+matplotlib.rcParams['font.size'] = 9
+matplotlib.rcParams['axes.titlesize'] = 9
+
+bar_height = 0.8
+yscale = 1 # don't change
+height = 2.5
+bar_alpha = 0.7
+
+fig, ax = plt.subplots(figsize=(workflows.thesis.common.textwidth, height))
 
 # ── Data ──────────────────────────────────────────────────────────────────────
 # Each entry: (label, x_start, x_end)
@@ -45,7 +54,7 @@ for label, x0, x1, fuzzy in particles:
 n_rows = len(rows)
 
 # ── Draw bars ─────────────────────────────────────────────────────────────────
-bar_height = 0.8
+
 colors = plt.cm.tab20.colors          # 20 distinct colours
 
 def draw_fuzzy_bar(ax, x0, x1, y, height, color, n_steps=30, fuzz_frac=0.08):
@@ -58,7 +67,7 @@ def draw_fuzzy_bar(ax, x0, x1, y, height, color, n_steps=30, fuzz_frac=0.08):
     solid_x1 = 10 ** (log1 - fuzz)
 
     ax.barh(y, solid_x1 - solid_x0, left=solid_x0,
-            height=height, color=color, linewidth=0, alpha=0.85)
+            height=height, color=color, linewidth=0, alpha=bar_alpha)
 
     # Left and right fade strips
     for side in ("left", "right"):
@@ -74,15 +83,15 @@ def draw_fuzzy_bar(ax, x0, x1, y, height, color, n_steps=30, fuzz_frac=0.08):
             sx1 = 10 ** steps[i + 1]
             # Alpha ramps from 0 at the outer edge to 0.85 at the inner edge
             if side == "left":
-                alpha = 0.85 * (i / n_steps)
+                alpha = bar_alpha * (i / n_steps)
             else:
-                alpha = 0.85 * (1 - i / n_steps)
+                alpha = bar_alpha * (1 - i / n_steps)
 
             ax.barh(y, sx1 - sx0, left=sx0,
                     height=height, color=color, linewidth=0, alpha=alpha)
 
 for idx, ((label, x0, x1, fuzzy), row) in enumerate(zip(particles, row_assignments)):
-    y = n_rows - row                   # flip so row-0 is at top
+    y = yscale*(n_rows - row)                   # flip so row-0 is at top
     color = colors[idx % len(colors)]
 
     # ax.barh(
@@ -97,7 +106,7 @@ for idx, ((label, x0, x1, fuzzy), row) in enumerate(zip(particles, row_assignmen
     ax.text(
         x_centre, y, label,
         ha="center", va="center",
-        fontsize=8, fontweight="bold", color="black",
+        fontsize=matplotlib.rcParams['font.size'], fontweight="bold", color="black",
         clip_on=True
     )
 
@@ -123,7 +132,7 @@ for idx, ((label, x0, x1, fuzzy), row) in enumerate(zip(particles, row_assignmen
 # ── Axes formatting ───────────────────────────────────────────────────────────
 ax.set_xscale("log")
 # ax.set_xlim(0.0001, 100)
-ax.set_ylim(0, n_rows + 1)
+ax.set_ylim(0, yscale*(n_rows + 1))
 
 ax.set_xlabel("diameter")
 ax.set_yticks([])                      # hide y-axis ticks / labels
@@ -132,7 +141,7 @@ ax.xaxis.set_label_position("top")
 
 # Nicer tick labels on the log axis
 ax.set_xticks([1e-4, 0.001, 0.01, 0.1, 1, 10, 100])
-ax.set_xticklabels([r"100\si{\pico\meter}", r"1\si{\nano\meter}", r"10\si{\nano\meter}", r"100\si{\nano\meter}", r"1\si{\micro\meter}", r"10\si{\micro\meter}", r"100\si{\micro\meter}"])
+ax.set_xticklabels([r"$\SI{100}{\pico\meter}$", r"$\SI{1}{\nano\meter}$", r"$\SI{10}{\nano\meter}$", r"$\SI{100}{\nano\meter}$", r"$\SI{1}{\micro\meter}$", r"$\SI{10}{\micro\meter}$", r"$\SI{100}{\micro\meter}$"])
 
 
 ax.spines["left"].set_visible(False)
@@ -143,6 +152,4 @@ ax.grid(axis="x", which="major", linestyle="--", linewidth=0.4,
         color="gray", alpha=0.4)
 
 plt.tight_layout()
-plt.savefig("workflows/thesis/figures/sizes.pdf",
-            dpi=150, bbox_inches="tight")
-print("Saved → workflows/thesis/figures/sizes.pdf")
+workflows.thesis.common.savefig(fig, "workflows/thesis/figures/sizes.pdf")

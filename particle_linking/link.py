@@ -23,7 +23,7 @@ def go(file):
     time_column = dimension
     id_column   = dimension + 1
 
-    print('particles per frame', np.bincount(particles[:, time_column].astype('int')))
+    # print('particles per frame', np.bincount(particles[:, time_column].astype('int')))
 
 
     if dimension == 2:
@@ -86,6 +86,7 @@ def go(file):
     if file.startswith('faxtor'):
         search_range = 15
     if file.startswith("faxtor2"):
+        # memory = 2
         memory = 0
         search_range=10 # previously was None
     if file == 'carlos02':
@@ -106,7 +107,7 @@ def go(file):
 
     print('beginning trackpy')
     trajs = trackpy.link(features, search_range=search_range, memory=memory, adaptive_stop=adaptive_stop)
-    print(trajs.describe())
+    # print(trajs.describe())
 
     print('trajectory lengths:')
     traj_lengths = np.bincount(trajs['particle'].to_numpy(dtype='int'))
@@ -124,8 +125,9 @@ def go(file):
 
     print('trajectory lengths after filter:')
     traj_lengths = np.bincount(trajs['particle'].to_numpy(dtype='int'))
-    print("min", traj_lengths.min())
-    print(traj_lengths)
+    print("min", traj_lengths.min(), "mean", traj_lengths.mean(), "max", traj_lengths.max())
+    print("trajs greater than 20 frames:", np.sum(traj_lengths > 20))
+    print("trajs greater than 100 frames:", np.sum(traj_lengths > 100))
     common.term_hist(traj_lengths, bins=np.arange(0, 100, 5))
 
     particles = trajs[columns_linked].to_numpy(dtype=particles.dtype)
@@ -190,7 +192,7 @@ def go(file):
         diffs = np.diff(times)
         if not np.all(diffs == 1):
             bad += 1
-            print(times)
+            # print(times)
 
     assert bad / num_particles < 0.2, f'{bad} particles ({bad / num_particles:.1%}) had non-continuous time coordinate. Consider setting memory = 0'
     

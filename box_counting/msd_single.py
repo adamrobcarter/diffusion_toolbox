@@ -161,10 +161,12 @@ def get_plateau(method, file, data, box_size_index, phi, sigma, t, D0,cutoff_L=N
         return get_plateau_obs(file, nmsd)
     elif method == 'var':
         # return 2*var, 2 * np.sqrt(2/(n-1))*var # this is not a good estimate for the error on the variance as the samples are not independent
-        lb_diff = np.abs(N_var - data['N_var_sem_lb'][box_size_index])
-        ub_diff = np.abs(N_var - data['N_var_sem_ub'][box_size_index])
-        var_sem = np.max([lb_diff, ub_diff], axis=0)
-        var_std = var_sem
+        var_std = 0
+        if 'N_var_sem_lb' in data:
+            lb_diff = np.abs(N_var - data['N_var_sem_lb'][box_size_index])
+            ub_diff = np.abs(N_var - data['N_var_sem_ub'][box_size_index])
+            var_sem = np.max([lb_diff, ub_diff], axis=0)
+            var_std = var_sem
         return 2*N_var, var_std
     
     elif method == 'histogram':
@@ -539,7 +541,8 @@ def go(file, ax=None, separation_in_label=False,
             phi=phi,
             sigma=sigma,
             t=t,
-            D0=D_MSD,
+            # D0=D_MSD,
+            D0 = None,
         )
             
         # fitting_points2 = common.exponential_indices(t, num=100)

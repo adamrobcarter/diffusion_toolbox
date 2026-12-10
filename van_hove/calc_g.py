@@ -60,7 +60,7 @@ if __name__ == '__main__':
     
     for file in args.files:
         outputfilename = f'van_hove/data/g_{file}'
-        num_r_bins = 300 # computation time (probably) linear in this
+        num_r_bins = 150 # computation time (probably) linear in this
         max_r = 30 # computation time independent of this
         go(file, num_r_bins, max_r, outputfilename)
         

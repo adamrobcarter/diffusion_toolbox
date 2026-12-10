@@ -8,7 +8,8 @@ import scipy.special
 import visualisation.Ds_overlapped_mult
 
 D0_SOURCE = 'MSD_first'
-# D0_SOURCE = 'MSD_short'
+# D0_SOURCE = 'MSD_short
+YLIM = (3e-2, 5e-2)
 
 if __name__ == '__main__':
     argparser = common.argparser()
@@ -35,7 +36,7 @@ if __name__ == '__main__':
                 # 'f_short',
                 # 'f_long',
                 # 'f',
-                # 'f_first',
+                'f_first',
                 # 'f_first_first',
 
                 # 'f_t1',
@@ -48,6 +49,7 @@ if __name__ == '__main__':
                 # 'f_t16384',
                 # 'f_t65536',
 
+                # 'f_t0.5'
                 # 'f_t2',
                 # 'f_t8',
                 # 'f_t32',
@@ -105,13 +107,16 @@ if __name__ == '__main__':
             ax      = ax,
             plot_against_k=plot_against_k,
             # logarithmic_y=True, output_filename=filename,
-            # ylim=YLIM,
             legend_fontsize=8,
             # linestyles = ['-']*len(sources),
-            allow_rescale_x=False,
+            allow_rescale_x=True,
+            show_twin_k_axis=False,
             )
         # ax.set_ylim(0.6, 16)
-        ax.semilogy()
+        # ax.semilogy()
+
+        if YLIM:
+            ax.set_ylim(YLIM)
 
         # common.add_exponential_index_indicator(ax, -1/2, (1, 1), 'k')   
         # common.add_exponential_index_indicator(ax, -1, (0.8, 1), 'k')    
@@ -236,12 +241,15 @@ markers = {
 
 
 def get_D0(file, quiet=False):
+    """
+    :returns D_MSD, sigma, phi:
+    """
     # we don't do these ones in get_D0_filename cause sometimes we might want to compare these ones
     suffixes = ['_crop', '_trim', '_first', '_smallbins', '_nozero', '_no_overlap',
                 '_long', '_longer', '_moreoverlap', '_spacing', '_frac_of_window', '_windowed', '_nowindow', '_bhwindow',
                 # '_mixt'
                 '_xk',# '_unmix'
-                '_mirrortile', '_fulltime',
+                '_mirrortile', '_fulltime', '_dense',
                 ]
     if '_mixt' in file:
         warnings.warn('allowing mixt for now, would be good to do a proper msd calculation though')
@@ -318,7 +326,7 @@ def get_D0_filename(file):
         # print(f'found {file}')
         return f'{file}_2d'
     else:
-        raise Exception(f'MSD file not found for {file} ({root}_{file}_div64.npz not found)')
+        raise FileNotFoundError(f'MSD file not found for {file} ({root}_{file}_div64.npz not found)')
 
     if file in ['eleanorlong066', 'sim_nohydro_034_L640', 'sim_nohydro_034_L1280',
                 'sim_nohydro_010_L320', 'sim_nohydro_010_L544', 'sim_nohydro_010_L544_dt2', 'sim_nohydro_010_L640',
@@ -336,6 +344,7 @@ def get_D0_filename(file):
     return file
 
 def get_L_and_D(source, file, PLOT_AGAINST_K, TWO_PI, D_MSD, **kwargs):
+    print(f'getting L and D for {file}, {source}')
     data = None
 
     phi = None
@@ -422,9 +431,14 @@ def get_L_and_D(source, file, PLOT_AGAINST_K, TWO_PI, D_MSD, **kwargs):
         phi   = kwargs['phi']
 
         H_data = common.load(kwargs['hydro_source_file'])
-        print(H_data.keys())
         k = H_data['k']
         H = H_data['H']
+
+        # we might not want to do this in future,
+        # but for now, a quick hack
+        kzero = k == 0
+        k = k[~kzero]
+        H = H[~kzero]
         
         import countoscope_theory.structure_factor # here so we don't get errors running the file on a system without the countsocope_theory if we don't need it
         # import countoscope_theory.timescaleint
@@ -440,7 +454,10 @@ def get_L_and_D(source, file, PLOT_AGAINST_K, TWO_PI, D_MSD, **kwargs):
                 xs = 1 / k
                 # source_label += ' $1/k$'
 
-        Ds = D_MSD * H / S
+        # Ds = D_MSD * H / S
+        Ds = H / S
+        Ds /= Ds[-1] # dirty dirty hack
+        print('dirty dirty hack')
         D_uncs = np.zeros_like(Ds)
 
     elif source == 'D_of_L_theory':

@@ -1,0 +1,3 @@
+python -m visualisation.Ds_overlapped_mult ld_nbody_flat_0.01_singlewall_L2560_t1h_1s_dt125 ld_nbody_flat_0.01_singlewall_L2560_t8h_32s_dt125
+
+python -m visualisation.Ds_overlapped_mult ld_nbody_flat_0.1_singlewall_L2560_t1h_1s_dt125 ld_nbody_flat_0.1_singlewall_L2560_t8h_32s_dt125

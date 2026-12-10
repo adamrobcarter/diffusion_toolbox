@@ -43,7 +43,7 @@ def calc_and_save(file, box_sizes, sep_sizes, data, output_file_name, particles=
         labels = data['particles_labels']
         particles = particles[:, [np.where(labels == 'x')[0][0], np.where(labels == 'y')[0][0], np.where(labels == 't')[0][0]]]
 
-    elif data['dimension'] == 3:
+    elif data.get('dimension') == 3:
         # this is a quick hack to remove the extra dimension without having to change the countoscope lib code
         particles = particles[:, [0, 1, 3]]
 

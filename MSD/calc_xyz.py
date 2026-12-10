@@ -49,12 +49,16 @@ def go(file):
 
     t1 = time.time()
 
-    print('msd', msd[0], msd[1])
+    # print('msd', msd[0], msd[1])
     # print(msd[1]/(4*data['time_step']))
+
+    # if there were no long trajectories we need to trim down t
+    t = t[:msd.shape[1]]
 
     assert np.all(msd[:, 1]) > 0
 
     assert common.nanfrac(msd[1:]) == 0, f'nanfrac(msd[1:]) = {common.nanfrac(msd[1:])}'
+    assert t.shape[0] == msd.shape[1], f't.shape = {t.shape}, msd.shape = {msd.shape}'
 
     common.save_data(f'MSD/data/msd_xyz_{file}', msd=msd, msd_unc=msd_unc, t=t,
         particle_diameter=data.get('particle_diameter'), pack_frac_given=data.get('pack_frac_given'), pack_frac=data.get('pack_frac'),

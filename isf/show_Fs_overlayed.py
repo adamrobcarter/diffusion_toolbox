@@ -12,7 +12,7 @@ subplot_i = 0
 PRESENT_SMALL = False
 LABELS_ON_PLOT = False
 SHOW_THEORY = True
-S_OF_K_IS_ONE = True
+S_OF_K_IS_ONE = False
 
 # PLOT_FUNCTION = lambda f: 1 - f
 # PLOT_FUNCTION_ERR = lambda df: df
@@ -26,7 +26,7 @@ PLOT_FUNCTION_NAME = '$F(k, t)/F(k, 0)$'
 LOGARITHMIC_Y = False
 
 
-def go(file, file_i, ax, target_ks, show_fit=False, colormap=common.colormap_cool,
+def go(file, ax, target_ks, show_fit=False, colormap=common.colormap_cool,
        show_theory=False):
     d = common.load(f"isf/data/F_{file}.npz")
     t         = d["t"]
@@ -123,11 +123,12 @@ def go(file, file_i, ax, target_ks, show_fit=False, colormap=common.colormap_coo
 
             color = colormap(graph_i/len(target_ks))
             
-            if LABELS_ON_PLOT or file_i > 0:
+            if LABELS_ON_PLOT:# or file_i > 0:
                 label = None
             else:
                 
                 # label = fr'$k={k:.2g}\mathrm{{\mu m^{{-1}}}}$'
+                print('k', k)
                 label = fr'$k\sigma={k*sigma:.2g}$'
             ax.errorbar(t_for_plot, PLOT_FUNCTION(F_for_plot), yerr=PLOT_FUNCTION_ERR(F_unc_for_plot), linestyle='', alpha=0.5, color=color)
 

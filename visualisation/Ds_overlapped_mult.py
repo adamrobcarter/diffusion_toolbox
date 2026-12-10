@@ -14,7 +14,7 @@ DISCRETE_COLORS = True
 ERRORBAR_ALPHA = 0.3
 LEGEND_FONTSIZE = 4
 
-ALLOW_RESCALE_X = False
+ALLOW_RESCALE_X = True
 ALLOW_RESCALE_Y = False
 SEMILOG_Y = True
 FORCE_YLIM = None
@@ -31,11 +31,15 @@ SOURCES = [
     # 'f_t256',
     # 'f_t1024',
     
-    # 'f_t64',
-    # 'f_t128',
-    # 'f_t512',
-    # 'f_t1024',
-    # 'f_t2048',
+
+    'f_t1',
+    'f_t4',
+    'f_t16',
+    'f_t64',
+    'f_t128',
+    'f_t512',
+    'f_t1024',
+    'f_t2048',
 
     # 'F_first32_first',
     # 'f_first',
@@ -43,12 +47,12 @@ SOURCES = [
     # 'f',
     # 'f_long',
     # 'MSD_first',
-    'boxcounting_collective_var',
-    'timescaleint_var',
-    'timescaleint_fixexponent_var',
-    'timescaleint_nmsdfitinter'
+    # 'boxcounting_collective_var',
+    # 'timescaleint_var',
+    # 'timescaleint_fixexponent_var',
+    # 'timescaleint_nmsdfitinter'
 
-    'timescaleint_nofit_cropped_var',
+    # 'timescaleint_nofit_cropped_var',
 
     # 'D_of_L_theory',
     # 'D0Sk_theory',
@@ -139,17 +143,19 @@ linestyles = {
 }
 
 def show_one_file_and_source(
-        file, source, PLOT_AGAINST_K, TWO_PI, logarithmic_y,
-        ax,
+        file='', source='', PLOT_AGAINST_K=False, TWO_PI=False,
+        ax=None,
         show_pixel=True, show_window=True, crop_end=None,
         allow_rescale_y=True,
         errorbar_alpha=ERRORBAR_ALPHA,
-        disable_ylabel=False,
         fade_out_thresh=np.inf, fade_out_alpha=0.5,
         allow_rescale_x=True, show_twin_k_axis=False,
         plot_index=np.index_exp[:], msd=None,
         **kwargs
     ):
+    assert ax is not None
+    assert source
+
     if type(msd) is float or type(msd) is int:
         D_MSD = msd
         sigma = None
@@ -174,8 +180,11 @@ def show_one_file_and_source(
         try:
             rescale_y = D_MSD
             print('rescale_y in', rescale_y)
-            if not disable_ylabel: ax.set_ylabel(r'$D(k)/D_\mathrm{self}$')
             no_rescale = False
+
+            if np.isnan(rescale_y):
+                no_rescale = True
+
         except FileNotFoundError as err:
             print('count not find MSD file to rescale y-axis')
             no_rescale = True
@@ -281,10 +290,11 @@ def show_one_file_and_source(
             alpha=fade_out_alpha, 
             color=kwargs.get('color', None), marker=kwargs.get('marker', None),
         )
+        print('elinewidth', kwargs.get('elinewidth', None))
         ax.errorbar(
             xs[plot_index], ys[plot_index], yerr=yerrs_plot_index,
             linestyle='none', marker='None', alpha=errorbar_alpha, 
-            color=kwargs.get('color', None),
+            color=kwargs.get('color', None), elinewidth=kwargs.get('elinewidth', None),
         )
 
         log_y = np.log10(ys)
@@ -316,6 +326,8 @@ def show_one_file_and_source(
     # if source == 'MSD_short':
     #     ymin = 0.3
     # ax.set_ylim(ymin, ymax)
+
+    assert not show_twin_k_axis, "currently broken"
     
     # this stuff shouldn't really be here as it's getting excecuted multiple times
     ax.semilogx()
@@ -339,7 +351,10 @@ def go(datas, ax, plot_against_k=False, legend_fontsize=None,
        errorbar_alpha=ERRORBAR_ALPHA,
        allow_rescale_y=True, disable_ylabel=False,
        fade_out_alpha=0.5, show_Dcoll=False, allow_missing_files=False, allow_rescale_x=False,
-       show_twin_k_axis=SHOW_TWIN_K_AXIS,):
+       show_twin_k_axis=False,):
+    """
+    :param datas: list of dicts, each dict should have keys 'file' and 'source' and any other kwargs to pass to show_one_file_and_source
+    """
     # colors can be len(files) or len(files) x len(sources)
     
     # if colors:
@@ -363,7 +378,6 @@ def go(datas, ax, plot_against_k=False, legend_fontsize=None,
                 PLOT_AGAINST_K=plot_against_k, TWO_PI=True, logarithmic_y=logarithmic_y,
                 ax=ax, show_window=False, show_pixel=False,
                 allow_rescale_y=allow_rescale_y, errorbar_alpha=errorbar_alpha,
-                disable_ylabel=disable_ylabel,
                 fade_out_thresh=None, fade_out_alpha=fade_out_alpha,
                 allow_rescale_x=allow_rescale_x, show_twin_k_axis=show_twin_k_axis,
                 **data
@@ -385,6 +399,12 @@ def go(datas, ax, plot_against_k=False, legend_fontsize=None,
         loc='upper left' if not plot_against_k else 'upper right',
         bbox_to_anchor=(legend_margin, legend_margin, 1-2*legend_margin, 1-2*legend_margin)
     )
+    
+    if plot_against_k:
+        ylabel = r'$D(k)/D_\mathrm{self}$'
+    else:
+        ylabel = r'$D(L)/D_\mathrm{self}$'
+    if not disable_ylabel: ax.set_ylabel(ylabel)
     
 if __name__ == '__main__':
     
@@ -419,6 +439,7 @@ if __name__ == '__main__':
         allow_rescale_x=ALLOW_RESCALE_X,
         plot_against_k=PLOT_AGAINST_K,
         allow_missing_files=True,
+        show_twin_k_axis=False,
         # markers=['x', 'o', '']*2,
     )
     if SEMILOG_Y:

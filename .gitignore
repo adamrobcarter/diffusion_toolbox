@@ -75,3 +75,10 @@ presentations/figures/*
 docs/api/*.rst
 docs/_build/*
 workflows/thesis/figures/*
+presentations/thesis/figures/*
+stepsize/figures/*
+presentations/defence/videos/*
+presentations/defence/figures/*
+workflows/thesis/data/*
+presentations/bifd26/figures/*
+workflows/data/*

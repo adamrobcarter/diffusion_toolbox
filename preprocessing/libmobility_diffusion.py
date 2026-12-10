@@ -233,7 +233,7 @@ def save_data(outfile, data, metadata, save_small_files):
 
             
         end_timestep = data[:, time_column].max() // 64
-        data_small = data_small[data_small[:, 2] < end_timestep, :]
+        data_small = data_small[data_small[:, time_column] < end_timestep, :]
         metadata['max_time_hours'] = round(end_timestep*dt/60/60, 2)
 
         common.save_data(f'particle_detection/data/particles_{outfile}_div64.npz',
@@ -394,8 +394,9 @@ def get_name(metadata, suffix='', prefix=''):
     dt_ms = int(metadata['dt'] * 1000)
     t_part = f't{common.format_time(t_final)}_{common.format_time(t_save)}_dt{dt_ms}'
 
-    if metadata['lubrication'] == False:
-        t_part += '_nolub'
+    if 'lubrication' in metadata:
+        if metadata['lubrication'] == False:
+            t_part += '_nolub'
 
     if metadata['a'] != 1.395:
         a_part = f'_a{metadata["a"]}'
@@ -564,4 +565,17 @@ if __name__ == '__main__':
     # nohydro for thesis
     # load_and_save('/store/cartera/libmobility_diffusion/solver_Self_N_53598_L_1280_single_wall_dt_2_t_5_0.002_a_1.395_run_0/')
     # load_and_save('/store/cartera/libmobility_diffusion/solver_Self_N_53598_L_1280_single_wall_dt_20_t_100_0.02_a_1.395_run_1/')
-    load_and_save('/store/cartera/libmobility_diffusion/solver_Self_N_26799_L_1280_single_wall_dt_20_t_100_0.02_a_1.395_run_0/')
+    # load_and_save('/store/cartera/libmobility_diffusion/solver_Self_N_26799_L_1280_single_wall_dt_20_t_100_0.02_a_1.395_run_0/')
+
+    # new big ones for thesis
+    # load_and_save('/store/cartera/libmobility_diffusion/solver_NBody_N_45539_L_1700_single_wall_dt_20_t_1800_0.5_a_1.005_nolub_run_1/')
+    # load_and_save('/store/cartera/libmobility_diffusion/solver_NBody_N_45539_L_1700_single_wall_dt_20_t_14400_16_a_1.005_nolub_run_2/')
+
+    # load_and_save('/store/cartera/libmobility_diffusion/solver_NBody_N_91078_L_1700_single_wall_dt_20_t_1800_0.5_a_1.005_nolub_run_0/')
+    # load_and_save('/store/cartera/libmobility_diffusion/solver_NBody_N_91078_L_1700_single_wall_dt_20_t_14400_16_a_1.005_nolub_run_0/') # this one only got about half way through
+
+
+    killian = 'raw_data/killian/killian_noninteracting'
+    data, metadata = load_data_and_metadata('', f'{killian}/params.json', f'{killian}/binary_metadata.json', f'{killian}/colloids.bin')
+    output_name = get_name(metadata)
+    save_data(output_name, data, metadata, save_small_files=False)

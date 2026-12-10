@@ -2,6 +2,7 @@ import visualisation.Ds_overlapped_mult
 import matplotlib.pyplot as plt
 import common
 import numpy as np
+import rigiddynamics
 
 fig, ax = plt.subplots(figsize=(5, 4))
 
@@ -58,7 +59,7 @@ visualisation.Ds_overlapped_mult.go(
             file=shortfile,
             source='D_of_L_theory',
             # msd='eleanorsmall016short',
-            msd = common.stokes_einstein_D(sigma),
+            msd = common.stokes_einstein_D(sigma) * rigiddynamics.theory.Dt_correction_para(a/z),
             label = 'theory, no hydro',
             phi = phi,
             sigma = sigma,
@@ -92,12 +93,12 @@ visualisation.Ds_overlapped_mult.go(
     allow_rescale_y=rescale_y,
     legend_fontsize=8,
     allow_rescale_x=True,
+    show_twin_k_axis=False,
 )
 ax.semilogy()
 
 if not rescale_y:
     z = a*z_mult
-    import rigiddynamics
     D_SE = common.stokes_einstein_D(sigma)
     ax.axhline(D_SE, color='black', linestyle=':', label='stokes-einstein D')
     D_SE_wall = D_SE * rigiddynamics.theory.Dt_correction_para(a/z)

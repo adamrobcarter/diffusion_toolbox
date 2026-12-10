@@ -12,7 +12,7 @@ import particle_detection.show
 
 
 
-def go(file, **kwargs):
+def go(file, num_boxes_to_show_x=4, num_boxes_to_show_y=4, **kwargs):
         # data_particles = common.load(f'particle_detection/data/particles_{file}{SUFFIX}.npz')
         # particles = data_particles['particles']
         # radius    = data_particles.get('radius')
@@ -39,8 +39,6 @@ def go(file, **kwargs):
 
             # num_boxes_to_show_x = data_counts['counts'].shape[1]
             # num_boxes_to_show_y = data_counts['counts'].shape[2]
-            num_boxes_to_show_x = 4
-            num_boxes_to_show_y = 4
 
             # crop
             print(stack.shape)
@@ -58,15 +56,13 @@ def go(file, **kwargs):
         except FileNotFoundError:
             stack = None
             pixel_size = 1
-            num_boxes_to_show_x = 4
-            num_boxes_to_show_y = 4
             # num_timesteps = int(particles[:, 2].max() - 1)
             # stack = np.zeros((num_timesteps, 320, 320))
             # pixel_size = 1
             # radius = np.full(particles.shape[0], 0.002*160)
         
         def add_outlines(timestep, ax):
-            particle_detection.show.add_particle_outlines(ax=ax, particles=particles, timestep=timestep, particle_diameter=data_particles['particle_diameter'], dimension=data_particles.get('dimension', 2),
+            particle_detection.show.add_particle_outlines(ax=ax, data=data_particles, particles=particles, timestep=timestep, particle_diameter=data_particles['particle_diameter'],
                                                           window_size_x=data_counts['window_size_x'], window_size_y=data_counts['window_size_y'], outline=False, color='black')
             counts = data_counts['counts'][0, :, :, timestep]
             for x in range(num_boxes_to_show_x):

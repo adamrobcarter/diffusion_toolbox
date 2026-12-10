@@ -160,12 +160,13 @@ LINESTYLE_COUNTING = 'dashed'
 
 SIM_EXP_TITLE_FONTSIZE = 15
 
-PHI_FILE_LABELS = ['$\phi=0.02$', '$\phi=0.11$']
+PHI_FILE_LABELS = [r'$\phi=0.02$', r'$\phi=0.11$']
 
 GRIDSPEC_WSPACE = 0.07
 GRIDSPEC_HSPACE = 0.27
 
 if __name__ == '__main__':
+    pass
     ########################## fig 1 #########################
     # fig = plt.figure(figsize=(WIDTH/2, 5))
     # gs = matplotlib.gridspec.GridSpec(2, 1)#, height_ratios=(1, 1))#, wspace=0, hspace=0)
@@ -300,7 +301,7 @@ if __name__ == '__main__':
     # common.save_fig(fig, f'{path}/fig3.pdf', hide_metadata=True)
 
 
-    # ########################## fig tsi #########################
+    # ########################## fig tsi (4) #########################
     # fig, ((ax_a, ax_b), (ax_c, ax_d)) = plt.subplots(2, 2,
     #                                                  figsize=(WIDTH/2, TWOROW_HEIGHT),
     #                                                  sharey='row',
@@ -347,32 +348,35 @@ if __name__ == '__main__':
     # D0_over_Sk = (1 + phi) / ( 1- phi)
     # # ax_c.hlines(D0_over_Sk, *ax_c.get_xlim(), color='gray', linestyle=':', label='$(1+\phi)/(1-\phi)^3$')
 
-    # # Ds_ov_mult_props = dict(
-    # #     logarithmic_y=False,
-    # #     legend_fontsize=LEGEND_FONTSIZE-1,
-    # #     file_labels=PHI_FILE_LABELS,
-    # #     source_labels=['theory', 'tsi no fit', 'tsi fix exponent'],
-    # #     colors=[[COLOR_PHI002_THEORY, COLOR_PHI002, 'black'], [COLOR_PHI011_THEORY, COLOR_PHI011, 'black']],
-    # #     markers=[['none', MARKER_COUNTING, 'x']] * 2,
-    # #     linestyles=[[LINESTYLE_COUNTING, 'none', 'none']]*2,
-    # #     sources=['D_of_L_theory', 'timescaleint_fixexponent_var', 'timescaleint_nofit_cropped_var'],
-    # # )
-    # Ds_ov_mult_props = dict(
-    #     logarithmic_y=False,
-    #     legend_fontsize=LEGEND_FONTSIZE,
-    #     file_labels=PHI_FILE_LABELS,
-    #     source_labels=['theory', 'eq. 8'],
-    #     colors=[[COLOR_PHI002_THEORY, COLOR_PHI002], [COLOR_PHI011_THEORY, COLOR_PHI011]],
-    #     markers=[['none', MARKER_COUNTING]] * 2,
-    #     linestyles=[[LINESTYLE_COUNTING, 'none']]*2,
-    #     sources=['D_of_L_theory', 'timescaleint_nofit_cropped_var'],
-    # )
 
     # visualisation.Ds_overlapped_mult.go(
-    #     [f'{SIMULATION_SOURCE_002}_longer_{MERGE_TYPE_TIMESCALEINT}', f'{SIMULATION_SOURCE_011}_longer_{MERGE_TYPE_TIMESCALEINT}'],
+    #     [
+    #         dict(
+    #             source='D_of_L_theory',
+    #             sigma = 2.79, phi = 0.015,
+    #             msd=f'{SIMULATION_SOURCE_002}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #             color=COLOR_PHI002_THEORY, marker='none', linestyle=LINESTYLE_COUNTING,
+    #         ),
+    #         dict(
+    #             file=f'{SIMULATION_SOURCE_002}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #             source='timescaleint_nofit_cropped_var',
+    #             color=COLOR_PHI002, marker=MARKER_COUNTING, linestyle='none',
+    #         ),
+    #         dict(
+    #             source='D_of_L_theory',
+    #             sigma = 2.79, phi = 0.114,
+    #             msd=f'{SIMULATION_SOURCE_011}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #             color=COLOR_PHI011_THEORY, marker='none', linestyle=LINESTYLE_COUNTING,
+    #         ),
+    #         dict(
+    #             file=f'{SIMULATION_SOURCE_011}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #             source='timescaleint_nofit_cropped_var',
+    #             color=COLOR_PHI011, marker=MARKER_COUNTING, linestyle='none',
+    #         ),
+    #     ],
     #     ax=ax_c,
-    #     **Ds_ov_mult_props
-    #     # markers=[[None, MARKER_COUNTING, 'x'], [None, MARKER_COUNTING, 'x']]
+    #     allow_rescale_x = True,
+    #     show_twin_k_axis = False,
     # )
     # ax_c.set_xlim(*DS_OVERLAPPED_XLIM)
     # ax_c.set_ylim(*DS_OVERLAPPED_YLIM)
@@ -381,13 +385,38 @@ if __name__ == '__main__':
     # ax_c.xaxis.labelpad = -1
     # ax_label(ax_c, 'c')#, x=0.95)
     # ax_c.get_legend().remove()
+    # ax_c.set_ylabel(r'$D(L)/D_\mathrm{self}$')
 
     # visualisation.Ds_overlapped_mult.go(
-    #     ['eleanorlong001', 'eleanorlong010'],
+    #     [
+    #         dict(
+    #             source='D_of_L_theory',
+    #             sigma = 2.79, phi = 0.015,
+    #             msd=f'eleanorlong001',
+    #             label=PHI_FILE_LABELS[0] + ', theory', color=COLOR_PHI002_THEORY, marker='none', linestyle=LINESTYLE_COUNTING,
+    #         ),
+    #         dict(
+    #             file=f'eleanorlong001',
+    #             source='timescaleint_nofit_cropped_var',
+    #             label=PHI_FILE_LABELS[0] + ', timescale integral', color=COLOR_PHI002, marker=MARKER_COUNTING, linestyle='none',
+    #         ),
+    #         dict(
+    #             source='D_of_L_theory',
+    #             sigma = 2.79, phi = 0.114,
+    #             msd=f'eleanorlong010',
+    #             label=PHI_FILE_LABELS[1] + ', theory', color=COLOR_PHI011_THEORY, marker='none', linestyle=LINESTYLE_COUNTING,
+    #         ),
+    #         dict(
+    #             file=f'eleanorlong010',
+    #             source='timescaleint_nofit_cropped_var',
+    #             label=PHI_FILE_LABELS[1] + ', timescale integral', color=COLOR_PHI011, marker=MARKER_COUNTING, linestyle='none',
+    #         ),
+    #     ],
     #     ax=ax_d,
-    #     **Ds_ov_mult_props,
+    #     allow_rescale_x = True,
+    #     show_twin_k_axis = False,
     #     disable_ylabel=True,
-    #     # markers=[[None, 'none', 'o'], [None, 'none', 'o'], [None, 'none', 'o']],
+    #     legend_fontsize = 8,
     # )
     # ax_d.set_ylim(*DS_OVERLAPPED_YLIM)
     # ax_d.yaxis.set_major_locator(ticks_0p5)
@@ -395,7 +424,7 @@ if __name__ == '__main__':
     # ax_d.xaxis.labelpad = -1
     # ax_label(ax_d, 'd', x=0.95)
     # # ax_label(ax_d, 'd')
-    # ax_d.get_legend().set_bbox_to_anchor((-0.05, 0, 1, 1))
+    # ax_d.get_legend().set_bbox_to_anchor((-0.4, 0, 1, 1))
     # # ax_d.get_legend().set_bbox_to_anchor((-0.9, 0.01, 1, 1))
 
     # common.save_fig(fig, f'{path}/fig_tsi.png', hide_metadata=True)
@@ -627,104 +656,235 @@ if __name__ == '__main__':
     # common.save_fig(fig, f'{path}/fig6.pdf', hide_metadata=True)
 
 
-    # ######################## fig 7 #########################
-    fig, (ax_a, ax_b) = plt.subplots(1, 2,
-                                     figsize=(WIDTH/2, ONEROW_HEIGHT),
-                                     sharey='row',
-                                     gridspec_kw={'wspace': GRIDSPEC_WSPACE},
-                                     )
-    set_title_sim(ax_a)
-    set_title_exp(ax_b)
-
-    fig7_props = dict(
-        logarithmic_y=False,
-        legend_fontsize=LEGEND_FONTSIZE,
-        colors=[[COLOR_PHI002, COLOR_PHI002_THEORY], [COLOR_PHI011_alt, COLOR_PHI011_THEORY]],
-        file_labels=PHI_FILE_LABELS,
-        sources=['f_first_first', 'D0Sk_theory'],
-        markers=[[MARKER_FKT, 'none']]*2,
-        linestyles=[['none', LINESTYLE_FKT]]*2,
-        source_labels=['$f(k, t)$', 'theory']
-    )
-
-    visualisation.Ds_overlapped_mult.go(
-        [f'{SIMULATION_SOURCE_002}_longer_{MERGE_TYPE_TIMESCALEINT}', f'{SIMULATION_SOURCE_011}_longer_{MERGE_TYPE_TIMESCALEINT}'],#, 'brennan_hydro_011_L320'],
-        ax=ax_a,
-        **fig7_props
-    )
-    ax_a.set_ylim(*DS_OVERLAPPED_YLIM_FKT_SMALL)
-    ax_a.set_xlim(*DS_OVERLAPPED_XLIM_L_FOR_FKT)
-    # ax_a.yaxis.labelpad = -5
-    ax_a.xaxis.labelpad = -5
-    ax_label(ax_a, 'a')#, x=0.85)
-    ax_a.get_legend().remove()
-
-    visualisation.Ds_overlapped_mult.go(
-        ['eleanorlong001', 'eleanorlong010'],
-        ax=ax_b,
-        disable_ylabel=True,
-        **fig7_props
-    )
-    ax_b.set_ylim(*DS_OVERLAPPED_YLIM_FKT_SMALL)
-    ax_b.set_xlim(*DS_OVERLAPPED_XLIM_L_FOR_FKT)
-    # ax_b.yaxis.labelpad = -5
-    ax_b.xaxis.labelpad = -5
-    ax_label(ax_b, 'b', x=0.95)
-    ax_b.get_legend().set_bbox_to_anchor((-0.13, 0, 1, 1))
-
-    common.save_fig(fig, f'{path}/fig7.png', hide_metadata=True)
-    common.save_fig(fig, f'{path}/fig7.pdf', hide_metadata=True)
+    ######################## fig 7 #########################
+    # fig, (ax_a, ax_b) = plt.subplots(1, 2,
+    #                                  figsize=(WIDTH/2, ONEROW_HEIGHT),
+    #                                  sharey='row',
+    #                                  gridspec_kw={'wspace': GRIDSPEC_WSPACE},
+    #                                  )
+    # set_title_sim(ax_a)
+    # set_title_exp(ax_b)
 
 
-    ######################### fig 8 #########################
-    fig, (ax_a, ax_b) = plt.subplots(1, 2,
-                                     figsize=(WIDTH/2, ONEROW_HEIGHT),
-                                     sharey='row',
-                                     gridspec_kw={'wspace': GRIDSPEC_WSPACE},
-                                     )
-    set_title_sim(ax_a)
-    set_title_exp(ax_b)
+    # visualisation.Ds_overlapped_mult.go(
+    #     [
+    #         dict(
+    #             source = 'f_first_first',
+    #             file = f'{SIMULATION_SOURCE_002}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #             color = COLOR_PHI002,
+    #             marker = MARKER_FKT,
+    #             linestyle = 'none',
+    #         ),
+    #         dict(
+    #             source = 'D0Sk_theory',
+    #             msd = f'{SIMULATION_SOURCE_002}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #             phi = 0.016,
+    #             sigma = 2.97,
+    #             color = COLOR_PHI002_THEORY,
+    #             marker = 'none',
+    #             linestyle = LINESTYLE_FKT,
+    #         ),
+    #         dict(
+    #             source = 'f_first_first',
+    #             file = f'{SIMULATION_SOURCE_011}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #             color = COLOR_PHI011_alt,
+    #             marker = MARKER_FKT,
+    #             linestyle = 'none',
+    #         ),
+    #         dict(
+    #             source = 'D0Sk_theory',
+    #             phi = 0.114,
+    #             sigma = 2.97,
+    #             msd = f'{SIMULATION_SOURCE_011}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #             color = COLOR_PHI011_THEORY,
+    #             marker = 'none',
+    #             linestyle = LINESTYLE_FKT,
+    #         ),
+    #     ],
+    #     ax=ax_a,
+    #     allow_rescale_x=True,
+    # )
+    # ax_a.set_ylim(*DS_OVERLAPPED_YLIM_FKT_SMALL)
+    # ax_a.set_xlim(*DS_OVERLAPPED_XLIM_L_FOR_FKT)
+    # # ax_a.yaxis.labelpad = -5
+    # ax_a.xaxis.labelpad = -5
+    # ax_label(ax_a, 'a')#, x=0.85)
+    # ax_a.get_legend().remove()
 
-    fig8_props = dict(
-        logarithmic_y=False,
-        legend_fontsize=LEGEND_FONTSIZE,
-        file_labels=[''],
-        # sources=      ['timescaleint_nmsdfitinter', 'D_of_L_theory',      'f_first_first', 'D0Sk_theory'],
-        sources=      ['timescaleint_nofit_cropped_var',          'D_of_L_theory',      'f_first_first', 'D0Sk_theory'],
-        colors=       [[COLOR_PHI011,               COLOR_PHI011_THEORY,  COLOR_PHI011_alt,    COLOR_PHI011_THEORY]],
-        markers=      [[MARKER_COUNTING,            'none',               MARKER_FKT,      'none', ]],
-        linestyles=   [['none',                     LINESTYLE_COUNTING,   'none',          LINESTYLE_FKT]],
-        source_labels=['Countoscope',               'Countoscope theory', '$f(k, t)$',     '$f(k, t)$ theory']
-    )
+    # visualisation.Ds_overlapped_mult.go(
+    #     [
+    #         dict(
+    #             source = 'f_first_first',
+    #             file = 'eleanorlong001',
+    #             color = COLOR_PHI002,
+    #             marker = MARKER_FKT,
+    #             linestyle = 'none',
+    #             label = PHI_FILE_LABELS[0] + ', $f(k, t)$',
+    #         ),
+    #         dict(
+    #             source = 'D0Sk_theory',
+    #             msd = 'eleanorlong001',
+    #             color = COLOR_PHI002_THEORY,
+    #             marker = 'none',
+    #             linestyle = LINESTYLE_FKT,
+    #             phi = 0.016,
+    #             sigma = 2.97,
+    #             label = PHI_FILE_LABELS[0] + ', theory',
+    #         ),
+    #         dict(
+    #             source = 'f_first_first',
+    #             file = 'eleanorlong010',
+    #             color = COLOR_PHI011_alt,
+    #             marker = MARKER_FKT,
+    #             linestyle = 'none',
+    #             label = PHI_FILE_LABELS[1] + ', $f(k, t)$',
+    #         ),
+    #         dict(
+    #             source = 'D0Sk_theory',
+    #             msd = 'eleanorlong010',
+    #             color = COLOR_PHI011_THEORY,
+    #             marker = 'none',
+    #             linestyle = LINESTYLE_FKT,
+    #             phi = 0.114,
+    #             sigma = 2.97,
+    #             label = PHI_FILE_LABELS[1] + ', theory',
+    #         ),
+    #     ],
+    #     ax=ax_b,
+    #     disable_ylabel=True,
+    #     allow_rescale_x=True,
+    # )
+    # ax_b.set_ylim(*DS_OVERLAPPED_YLIM_FKT_SMALL)
+    # ax_b.set_xlim(*DS_OVERLAPPED_XLIM_L_FOR_FKT)
+    # # ax_b.yaxis.labelpad = -5
+    # ax_b.xaxis.labelpad = -5
+    # ax_label(ax_b, 'b', x=0.95)
+    # ax_b.get_legend().set_bbox_to_anchor((-0.13, 0, 1, 1))
 
-    visualisation.Ds_overlapped_mult.go(
-        [f'{SIMULATION_SOURCE_011}_longer_{MERGE_TYPE_TIMESCALEINT}'],
-        ax=ax_a,
-        **fig8_props
-    )
-    ax_a.set_ylim(*DS_OVERLAPPED_YLIM)
-    ax_a.yaxis.set_major_locator(ticks_0p5)
-    ax_a.set_xlim(*DS_OVERLAPPED_XLIM)
-    ax_a.yaxis.labelpad = -1
-    ax_a.xaxis.labelpad = -1
-    ax_label(ax_a, 'a')#, x=0.95)
-    ax_a.get_legend().remove()
+    # common.save_fig(fig, f'{path}/fig7.png', hide_metadata=True)
+    # common.save_fig(fig, f'{path}/fig7.pdf', hide_metadata=True)
 
-    visualisation.Ds_overlapped_mult.go(
-        ['eleanorlong010'],
-        ax=ax_b,
-        disable_ylabel=True,
-        **fig8_props
-    )
-    ax_b.set_ylim(*DS_OVERLAPPED_YLIM)
-    ax_b.yaxis.set_major_locator(ticks_0p5)
-    ax_b.set_xlim(*DS_OVERLAPPED_XLIM)
-    ax_b.xaxis.labelpad = -1
-    ax_label(ax_b, 'b', x=0.95)
-    ax_b.get_legend().set_bbox_to_anchor((-0.4, 0, 1, 1))
 
-    common.save_fig(fig, f'{path}/fig8.png', hide_metadata=True)
-    common.save_fig(fig, f'{path}/fig8.pdf', hide_metadata=True)
+    # ######################### fig 8 #########################
+    # fig, (ax_a, ax_b) = plt.subplots(1, 2,
+    #                                  figsize=(WIDTH/2, ONEROW_HEIGHT),
+    #                                  sharey='row',
+    #                                  gridspec_kw={'wspace': GRIDSPEC_WSPACE},
+    #                                  )
+    # set_title_sim(ax_a)
+    # set_title_exp(ax_b)
+
+    # fig8_props = dict(
+    #     logarithmic_y=False,
+    #     legend_fontsize=LEGEND_FONTSIZE,
+    #     allow_rescale_x=True,
+    # )
+
+    # visualisation.Ds_overlapped_mult.go(
+    #     [
+    #         dict(
+    #             file = f'{SIMULATION_SOURCE_011}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #             source = 'timescaleint_nofit_cropped_var',
+    #             color = COLOR_PHI011,
+    #             marker = MARKER_COUNTING,
+    #             linestyle = 'none',
+    #             label = 'Countoscope',
+    #         ),
+    #         dict(
+    #             # file = f'{SIMULATION_SOURCE_011}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #             source = 'D_of_L_theory',
+    #             color = COLOR_PHI011_THEORY,
+    #             marker = 'none',
+    #             linestyle = LINESTYLE_COUNTING,
+    #             label = 'Countoscope theory',
+    #             sigma = 2.792,
+    #             phi = 0.114,
+    #             msd = f'{SIMULATION_SOURCE_011}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #         ),
+    #         dict(
+    #             file = f'{SIMULATION_SOURCE_011}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #             source = 'f_first_first',
+    #             color = COLOR_PHI011_alt,
+    #             marker = MARKER_FKT,
+    #             linestyle = 'none',
+    #             label = '$f(k, t)$',
+    #         ),
+    #         dict(
+    #             source = 'D0Sk_theory',
+    #             color = COLOR_PHI011_THEORY,
+    #             marker = 'none',
+    #             linestyle = LINESTYLE_FKT,
+    #             label = '$f(k, t)$ theory',
+    #             sigma = 2.792,
+    #             phi = 0.114,
+    #             msd = f'{SIMULATION_SOURCE_011}_longer_{MERGE_TYPE_TIMESCALEINT}',
+    #         ),
+    #     ],
+    #     ax=ax_a,
+    #     **fig8_props
+    # )
+    # ax_a.set_ylim(*DS_OVERLAPPED_YLIM)
+    # ax_a.yaxis.set_major_locator(ticks_0p5)
+    # ax_a.set_xlim(*DS_OVERLAPPED_XLIM)
+    # ax_a.yaxis.labelpad = -1
+    # ax_a.xaxis.labelpad = -1
+    # ax_label(ax_a, 'a')#, x=0.95)
+    # ax_a.get_legend().remove()
+
+    # visualisation.Ds_overlapped_mult.go(
+    #     [
+    #         dict(
+    #             file = f'eleanorlong010',
+    #             source = 'timescaleint_nofit_cropped_var',
+    #             color = COLOR_PHI011,
+    #             marker = MARKER_COUNTING,
+    #             linestyle = 'none',
+    #             label = 'Countoscope',
+    #         ),
+    #         dict(
+    #             # file = f'eleanorlong010',
+    #             source = 'D_of_L_theory',
+    #             color = COLOR_PHI011_THEORY,
+    #             marker = 'none',
+    #             linestyle = LINESTYLE_COUNTING,
+    #             label = 'Countoscope theory',
+    #             sigma = 2.792,
+    #             phi = 0.114,
+    #             msd = 'eleanorlong010',
+    #         ),
+    #         dict(
+    #             file = f'eleanorlong010',
+    #             source = 'f_first_first',
+    #             color = COLOR_PHI011_alt,
+    #             marker = MARKER_FKT,
+    #             linestyle = 'none',
+    #             label = '$f(k, t)$',
+    #         ),
+    #         dict(
+    #             # file = f'eleanorlong010',
+    #             source = 'D0Sk_theory',
+    #             color = COLOR_PHI011_THEORY,
+    #             marker = 'none',
+    #             linestyle = LINESTYLE_FKT,
+    #             label = '$f(k, t)$ theory',
+    #             sigma = 2.792,
+    #             phi = 0.114,
+    #             msd = 'eleanorlong010',
+    #         ),
+    #     ],
+    #     ax=ax_b,
+    #     disable_ylabel=True,
+    #     **fig8_props
+    # )
+    # ax_b.set_ylim(*DS_OVERLAPPED_YLIM)
+    # ax_b.yaxis.set_major_locator(ticks_0p5)
+    # ax_b.set_xlim(*DS_OVERLAPPED_XLIM)
+    # ax_b.xaxis.labelpad = -1
+    # ax_label(ax_b, 'b', x=0.95)
+    # ax_b.get_legend().set_bbox_to_anchor((-0.4, 0, 1, 1))
+
+    # common.save_fig(fig, f'{path}/fig8.png', hide_metadata=True)
+    # common.save_fig(fig, f'{path}/fig8.pdf', hide_metadata=True)
 
     # ############### S(k) appendix ###############
     # fig, ax = plt.subplots(1, 1,

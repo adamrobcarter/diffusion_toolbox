@@ -89,7 +89,7 @@ def save_array_movie(stack, pixel_size, time_step, file, outputfilename,
                      window_size_x, window_size_y,
                      func=lambda timestep, ax : None, nth_frame=1, max_num_frames=MAX_NUM_FRAMES,
                      dpi=300,
-                     display_small=True, inverse_colors=False, highlights=False,
+                     inverse_colors=False, highlights=False,
                      backwards=False, method=NONE, stacks=None, stackcolors=None, channel=None,
                      dataset_name=None,
                      num_timesteps_in_data=None, # how many timesteps are in the original data?. only needed if stack is None
@@ -98,6 +98,8 @@ def save_array_movie(stack, pixel_size, time_step, file, outputfilename,
                      every_nth_frame=None,
                      annotation_color=None,
                      force_fps = None,
+                     crop:tuple=None,
+                     axes_off = True,
                      ):
     """
     Docstring for save_array_movie
@@ -152,9 +154,12 @@ def save_array_movie(stack, pixel_size, time_step, file, outputfilename,
         num_timesteps_in_data = stack.shape[0]
         assert num_timesteps_in_data > 0, f'num_timesteps_in_data = {num_timesteps_in_data}'
     
-        figsize = np.array(stack.shape)[[2, 1]] / dpi
-        while figsize.mean() < 3:
-            figsize *= 2
+        if crop is not None:
+            figsize = np.array([crop[0][1]-crop[0][0], crop[1][1]-crop[1][0]])
+        else:
+            figsize = np.array(stack.shape)[[2, 1]]
+        # normalise it
+        figsize = figsize / max(figsize) * 3
         # if display_small and not : # potentially remove this for marine
         #     figsize = (2.3, 2.3)
         
@@ -277,9 +282,6 @@ def save_array_movie(stack, pixel_size, time_step, file, outputfilename,
         vmax = np.quantile(tmp, 0.99)
         assert np.isfinite(vmin), f'vmin = {vmin}'
         assert np.isfinite(vmax), f'vmax = {vmax}'
-    # vmin, vmax = None, None
-
-    print('frames', frames)
 
     def show(index):
         if backwards:
@@ -314,7 +316,7 @@ def save_array_movie(stack, pixel_size, time_step, file, outputfilename,
 
             show_single_frame(file, ax, frame, pixel_size, channel=channel, vmin=vmin, vmax=vmax,
                               window_size_x=window_size_x, window_size_y=window_size_y,
-                              hide_scale_bar=HIDE_ANNOTATIONS, annotation_color=color)
+                              hide_scale_bar=HIDE_ANNOTATIONS, annotation_color=color, inverse_colors=inverse_colors)
 
         else:
             if annotation_color:
@@ -324,14 +326,14 @@ def save_array_movie(stack, pixel_size, time_step, file, outputfilename,
 
             show_single_frame(file, ax, None, pixel_size, channel=channel, window_size_x=window_size_x, window_size_y=window_size_y,
                               hide_scale_bar=HIDE_ANNOTATIONS, annotation_color=color)
-        
+
         time_string = speed_string(time_mult, every_nth_frame*nth_frame)
         if not HIDE_ANNOTATIONS:
             if SHOW_TIMESTEP:
                 time_string = ''
                 # time_string += f'\nframe = {timestep*nth_frame:.0f}'
                 time_string += f'\nt = {timestep*time_step*nth_frame:.0f}s'
-                ax.text(0.87, 0.02, time_string, color=color, transform=ax.transAxes, ha='left', fontsize=10)
+                ax.text(0.98, 0.02, time_string, color=color, transform=ax.transAxes, ha='right', fontsize=10)
 
             ax.text(0.05, 0.9, dataset_name, transform=ax.transAxes, fontsize=15, color=color)
             
@@ -345,6 +347,16 @@ def save_array_movie(stack, pixel_size, time_step, file, outputfilename,
             fig.set_size_inches(*fig.get_size_inches()) # apparently this is needed to make subplots_adjust work
             fig.subplots_adjust(left=0, bottom=0, right=1, top=1)
 
+        if crop is not None:
+            x_start, x_end = crop[0]
+            y_start, y_end = crop[1]
+            ax.set_xlim(x_start*pixel_size, x_end*pixel_size)
+            ax.set_ylim(y_start*pixel_size, y_end*pixel_size)
+
+        if axes_off:
+            # ax.set_axis_off()
+            pass
+            # ^ is that hiding the background?
     
         func(timestep, ax)
 
@@ -366,7 +378,7 @@ def save_array_movie(stack, pixel_size, time_step, file, outputfilename,
         raise ValueError(f'output must be "movie" or "frames", not {output_type}')
 
 def show_single_frame(file, ax, frame, pixel_size, window_size_x, window_size_y, channel=None, vmin=None, vmax=None,
-                      hide_scale_bar=False, annotation_color='black'):
+                      hide_scale_bar=False, annotation_color='black', inverse_colors=False):
 
     
     # vmin = np.quantile(usedstack, 0.01)
@@ -385,13 +397,20 @@ def show_single_frame(file, ax, frame, pixel_size, window_size_x, window_size_y,
         assert np.any(frame < vmax), f'frame max = {frame.max()}, vmax = {vmax}'
         
     if channel == 'red':
+        if inverse_colors:
+            raise NotImplementedError()
         colors = [(0, 0, 0), (1, 0, 0)] # black > red
         cmap = matplotlib.colors.LinearSegmentedColormap.from_list("Custom", colors, N=20)
     elif channel == 'green':
+        if inverse_colors:
+            raise NotImplementedError()
         colors = [(0, 0, 0), (0, 1, 0)] # black > green
         cmap = matplotlib.colors.LinearSegmentedColormap.from_list("Custom", colors, N=20)
     else:
-        cmap = matplotlib.cm.Greys
+        if inverse_colors:
+            cmap = matplotlib.cm.Greys_r
+        else:
+            cmap = matplotlib.cm.Greys
 
     if frame is not None:
         if np.all(frame == 0):
@@ -419,16 +438,20 @@ def show_single_frame(file, ax, frame, pixel_size, window_size_x, window_size_y,
     ax.set_aspect('equal')
 
     if not hide_scale_bar:
-        common.add_scale_bar(ax, pixel_size, color=annotation_color)
-   
-
+        common.add_scale_bar(ax, color=annotation_color)
+    
 
 def go(file, data=None, outputfilename='please provide me', add_drift=False, display_small=False,
-    #    method=NONE,
-    #    highlights=False, backward=False,
-       flip_y=False,
-    #    output_type='movie', figsize_mult=1.0, dpi=200,
-       crop=None, **kwargs):
+       flip_y=False, **kwargs):
+        """
+        
+        :param crop: ((x_start, x_end), (y_start, y_end)) in pixels to crop the stack to a smaller region. If None, no cropping is done.
+
+        kwargs includes:
+            inverse_colors
+            crop
+            nth_frame
+        """
         
         if data is None:
             # we allow the user to pass in data for legacy reasons 
@@ -440,7 +463,6 @@ def go(file, data=None, outputfilename='please provide me', add_drift=False, dis
         time_step  = data['time_step']
         channel    = data.get('channel')
 
-        print('time:')
         if SHOW_HISTOGRAMS:
             common.term_bar(stack[:, :, :].mean(axis=(1, 2)), range(0, stack.shape[0]+1))
 
@@ -449,15 +471,17 @@ def go(file, data=None, outputfilename='please provide me', add_drift=False, dis
             print('adding drift')
             # stack = np.swapaxes(stack, 1, 2) why tf was this here?
 
-        if crop:
-            stack = stack[:, crop[0][0]:crop[0][1], crop[1][0]:crop[1][1]]
-            assert stack.size
+        # if crop:
+        #     stack = stack[:, crop[0][0]:crop[0][1], crop[1][0]:crop[1][1]]
+        #     assert stack.size
+        # dont wanna do this here cause we wanna keep it in common with show_movie
+        # and wanna keep the x and y coords real
 
-        if display_small:
-            crop = 250
-            x_start = int((stack.shape[1] - crop)/2)
-            y_start = int((stack.shape[2] - crop)/2)
-            stack = stack[:, x_start:x_start+crop, y_start:y_start+crop]
+        # if display_small:
+        #     crop = 250
+        #     x_start = int((stack.shape[1] - crop)/2)
+        #     y_start = int((stack.shape[2] - crop)/2)
+        #     stack = stack[:, x_start:x_start+crop, y_start:y_start+crop]
 
         if flip_y:
             stack = stack[:, ::-1, :]

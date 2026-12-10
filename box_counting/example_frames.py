@@ -26,3 +26,5 @@ for file in common.files_from_argv('particle_detection/data', 'particles_'):
 
         box_counting.example.show(box_size_um, sep_size_um, f'box_counting/figures_png/example_{file}/example_{file}_{i}.png', True, particles, stack, pixel_size, frame,
                                   dpi=150)
+        box_counting.example.show(box_size_um, sep_size_um, f'box_counting/figures_png/example_{file}_plain/example_{file}_{i}.png', False, particles, stack, pixel_size, frame,
+                                  dpi=150, draw_rects=False)

@@ -17,7 +17,10 @@ if __name__ == '__main__':
         if common.particles_has_z(data):
             z_column = common.get_particles_column('z', data)
             print(f'{particles[:, z_column].min()} <= z <= {particles[:, z_column].max()}')
-            print(f'<z> = {particles[:, z_column].mean()}')
+            zmean = particles[:, z_column].mean()
+            print(f'<z> = {zmean}')
+            if 'particle_diameter' in data:
+                print(f'    = {zmean/(data["particle_diameter"]/2):.3f}a')
 
         num_particles_at_timestep = np.bincount(particles[:, time_column].astype('int'))
         print('max particles at timestep', num_particles_at_timestep.max())

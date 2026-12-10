@@ -30,6 +30,7 @@ def go(file, ax, show_errorbars=False, SHOW_FIT=False, SHOW_SHORT_FIT=True, SHOW
 
     # ax.errorbar(t[1:], msd[1:], msd_unc[1:], linestyle='none', marker='none', color='lightskyblue')
     
+    print('t[index_exp].shape', t[index_exp].shape, 'msd[index_exp].shape', msd[index_exp].shape, 'msd_unc[index_exp].shape', msd_unc[index_exp].shape)
     ax.plot(t[index_exp], msd[index_exp], marker='.', markersize=markersize, linestyle='none', color=color)#, label='observations')
     if show_errorbars:
         ax.fill_between(t[index_exp], msd[index_exp]-msd_unc[index_exp], msd[index_exp]+msd_unc[index_exp], alpha=0.2, color=color)

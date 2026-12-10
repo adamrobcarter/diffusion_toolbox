@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 
 
 
-def go(file, ax, color=None):
+def go(file, ax, color=None, linestyle='none'):
     data = common.load(f'van_hove/data/g_{file}.npz')
     g = data['g']
     r = data['r']
@@ -19,7 +19,7 @@ def go(file, ax, color=None):
     ax.set_ylim(0, 3)
     
     g_mean = np.nanmean(g, axis=0)
-    print(g_mean[r/particle_diameter>0.5])
+    # print(g_mean[r/particle_diameter>0.5])
 
     a = particle_diameter/2
 
@@ -37,7 +37,7 @@ def go(file, ax, color=None):
 
 
     ax.errorbar(r/a, g_mean, yerr=np.nanstd(g, axis=0)/np.sqrt(g.shape[0]), marker='o', label=label,
-                color=color)#, linestyle='none')
+                color=color, linestyle=linestyle)
     
     # ax.scatter(r_safe[max_index]/a, g_safe[max_index], color='red', zorder=10)
 
